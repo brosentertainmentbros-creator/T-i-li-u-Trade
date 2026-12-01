@@ -20,6 +20,7 @@
     liveEndpoint: 'https://nghetrader-ai.tinhcaemloan1.workers.dev/live-token',
     leadEndpoint: 'https://nghetrader-ai.tinhcaemloan1.workers.dev/lead'
   }, window.NT_CHATBOT_CONFIG || {});
+  var IB = CFG.mode === 'ib';   // bot chuyên tư vấn làm đại lý IB
   if (window.SITE_CONFIG && window.SITE_CONFIG.zalo) CFG.zalo = window.SITE_CONFIG.zalo;
 
   var LOGO = 'assets/logo-nghe-trader.webp';
@@ -182,6 +183,10 @@
 
   var WELCOME = 'Chào anh/chị! Em là tư vấn viên của **Nghề Trader** 👋\nBên em đang có **chương trình trải nghiệm 50$ đầu tư vàng** cùng hệ thống giao dịch tự động, kết quả xem minh bạch qua **PassView**.\nCho em xin **tên anh/chị** để tiện xưng hô ạ? (Muốn nói chuyện trực tiếp thì bấm **📞**.)';
   var STARTERS = ['Chương trình trải nghiệm 50$', 'Các gói đầu tư', 'Xem PassView', 'Bot AI TradePro là gì?', 'Liên hệ tư vấn'];
+  if (IB) {
+    WELCOME = 'Chào anh/chị! Em là tư vấn viên đội ngũ **TradePro** 👋\nBên em đang chia sẻ cách **làm nghề Trader với 2 nguồn thu nhập**: lợi nhuận đầu tư và thu nhập **đại lý IB** khi giới thiệu bạn bè, có đội ngũ hỗ trợ từ A đến Z.\nAnh/chị đã đầu tư cùng TradePro chưa, hay đang tìm hiểu thêm nguồn thu nhập ạ? (Muốn nói chuyện trực tiếp thì bấm **📞**.)';
+    STARTERS = ['Làm đại lý IB là gì?', 'Thu nhập IB được bao nhiêu?', 'Bạn bè sợ lừa thì sao?', 'Chương trình thưởng 13–19%/năm', 'Xem PassView'];
+  }
   var FALLBACK = 'Dạ, câu này anh/chị hỏi rất đúng chỗ. Để em tư vấn **sát với trường hợp của anh/chị** nhất, cho em hỏi thêm một chút: anh/chị đã từng giao dịch chưa, và điều anh/chị đang muốn giải quyết nhất là gì ạ?\nNếu cần câu trả lời chi tiết ngay, chuyên viên bên em hỗ trợ trực tiếp qua ' + ZALO + ' hoặc anh/chị ' + CALL + '.';
   var SALES_FALLBACK = [
     { id: 'fb_capital', hint: ['von', 'tien', 'bao nhieu de', 'it tien', 'trieu', 'nap'],
@@ -354,7 +359,7 @@
   var panel = el('section', 'ntc-panel');
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Trợ lý Nghề Trader');
   panel.innerHTML =
-    '<div class="ntc-head"><img src="' + LOGO + '" alt=""><div><b>Trợ lý Nghề Trader</b><span>● Sẵn sàng tư vấn</span></div><div class="ntc-sp"></div>' +
+    '<div class="ntc-head"><img src="' + LOGO + '" alt=""><div><b>' + (IB ? 'Tư vấn đại lý IB' : 'Trợ lý Nghề Trader') + '</b><span>● Sẵn sàng tư vấn</span></div><div class="ntc-sp"></div>' +
     '<button class="ntc-ib ntc-callbtn" type="button" title="Trò chuyện bằng giọng nói" aria-label="Trò chuyện bằng giọng nói">' + IC.phone + '</button>' +
     '<button class="ntc-ib ntc-spkbtn" type="button" title="Tự đọc to câu trả lời" aria-label="Bật/tắt đọc to câu trả lời" aria-pressed="false">' + IC.mute + '</button>' +
     '<button class="ntc-ib ntc-close" type="button" title="Đóng" aria-label="Đóng">' + IC.x + '</button></div>' +
@@ -578,6 +583,7 @@
     spkBtn.innerHTML = on ? IC.spk : IC.mute; if (!on) stopVoice();
   }
   function localAnswer(text) {
+    if (IB) return { a: 'Dạ em đang kết nối hơi chậm một chút. Anh/chị để lại **số Zalo** giúp em, chuyên viên Phương bên TradePro sẽ kết bạn và gửi anh/chị sơ đồ **làm nghề Trader – 2 nguồn thu nhập** chi tiết nhé. Hoặc anh/chị nhắn ' + ZALO + ' ạ.', follow: STARTERS };
     var it = findIntent(text);
     if (!it) return salesFallback(text);
     return it;
@@ -591,7 +597,7 @@
       if (callOn || GL || !panel.classList.contains('ntc-open') || input.value.trim() || document.visibilityState !== 'visible') return;
       chatNudges++;
       var typing = el('div', 'ntc-typing', 'Trợ lý đang soạn…'); body.appendChild(typing); scrollDown();
-      fetch(CFG.aiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: '[Hệ thống: khách chưa trả lời câu em vừa hỏi. Đừng dừng lại và đừng hỏi lại y câu đó: tự nói tiếp về chính ý đó — đưa vài câu trả lời mà nhiều anh/chị ở hoàn cảnh tương tự hay gặp, giải thích để khách tự hình dung ra câu trả lời của mình, rồi kết bằng một câu hỏi khác thật dễ trả lời.]', history: history.slice(-10), sessionId: SID }) })
+      fetch(CFG.aiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: '[Hệ thống: khách chưa trả lời câu em vừa hỏi. Đừng dừng lại và đừng hỏi lại y câu đó: tự nói tiếp về chính ý đó — đưa vài câu trả lời mà nhiều anh/chị ở hoàn cảnh tương tự hay gặp, giải thích để khách tự hình dung ra câu trả lời của mình, rồi kết bằng một câu hỏi khác thật dễ trả lời.]', history: history.slice(-10), sessionId: SID, mode: CFG.mode }) })
         .then(function (r) { return r.json(); })
         .then(function (j) { typing.remove(); if (j && j.reply && !input.value.trim()) { addBot(String(j.reply)); history.push({ role: 'bot', text: String(j.reply) }); saveChat(); armChatSilence(); } })
         .catch(function () { typing.remove(); });
@@ -615,7 +621,7 @@
     if (CFG.aiEndpoint) {
       var local = findIntent(text), done = false;
       var guard = setTimeout(function () { if (!done) { done = true; finish(localAnswer(text)); } }, 20000); // AI chậm quá thì dùng kịch bản
-      fetch(CFG.aiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, history: history.slice(-10), sessionId: SID }) })
+      fetch(CFG.aiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, history: history.slice(-10), sessionId: SID, mode: CFG.mode }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (done) return; done = true; clearTimeout(guard);
@@ -714,18 +720,18 @@
 
   /* ---------- lưu thông tin khách (Google Sheet qua máy chủ) ---------- */
   var SID = (function () {
-    try { var v = localStorage.getItem('nt_sid'); if (v) return v; v = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('nt_sid', v); return v; }
+    try { var K = IB ? 'nt_sid_ib' : 'nt_sid'; var v = localStorage.getItem(K); if (v) return v; v = (IB ? 'ib' : '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(K, v); return v; }
     catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   })();
   var leadT = null, leadSentCount = 0, leadChannel = 'chat';
   // nhớ cuộc trò chuyện trên trình duyệt của khách (30 ngày) để lỡ tắt trang vẫn nói tiếp được
-  var STORE = 'nt_chat_v1', KEEP_MS = 30 * 24 * 3600 * 1000;
+  var STORE = IB ? 'nt_chat_ib_v1' : 'nt_chat_v1', KEEP_MS = 30 * 24 * 3600 * 1000;
   function saveChat() { try { localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), sent: leadSentCount, h: history.slice(-60) })); } catch (e) {} }
   function loadChat() {
     try { var d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (!d || !d.h || !d.h.length || Date.now() - d.t > KEEP_MS) return null; return d; }
     catch (e) { return null; }
   }
-  function forgetChat() { try { localStorage.removeItem(STORE); localStorage.removeItem('nt_sid'); } catch (e) {} }
+  function forgetChat() { try { localStorage.removeItem(STORE); localStorage.removeItem(IB ? 'nt_sid_ib' : 'nt_sid'); } catch (e) {} }
   // tìm số điện thoại khách đọc/gõ (kể cả đọc bằng chữ: "không chín ba lăm…") để máy chủ không bỏ sót
   var DIGW = { 'không': '0', 'linh': '0', 'lẻ': '0', 'một': '1', 'mốt': '1', 'hai': '2', 'ba': '3', 'bốn': '4', 'tư': '4', 'năm': '5', 'lăm': '5', 'sáu': '6', 'bảy': '7', 'bẩy': '7', 'tám': '8', 'chín': '9' };
   function findPhone() {
@@ -746,7 +752,7 @@
   function leadPayload() {
     var tr = history.slice(-40), ph = findPhone();
     if (ph) tr = tr.concat([{ role: 'user', text: 'Số điện thoại/Zalo của tôi: ' + ph }]);
-    return JSON.stringify({ sessionId: SID, channel: leadChannel, transcript: tr });
+    return JSON.stringify({ sessionId: SID, channel: leadChannel, transcript: tr, mode: CFG.mode });
   }
   function userTurns() { return history.filter(function (h) { return h.role === 'user'; }).length; }
   function sendLead(now) {
@@ -859,7 +865,7 @@
       startCall();
     };
     var micP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    var tokP = fetch(CFG.liveEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); });
+    var tokP = fetch(CFG.liveEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: CFG.mode }) }).then(function (r) { return r.json(); });
     micP.catch(function () {
       if (GL !== g) return; glEnd(null);
       addBot(INAPP ? INAPP_MSG : 'Em chưa được phép dùng **micro**. Anh/chị cho phép micro cho trang này rồi bấm 📞 lại nhé.');
@@ -888,7 +894,7 @@
             glStartMic(g);
             var prev = history.slice(-16).map(function (m) { return (m.role === 'user' ? 'Khách: ' : 'Em: ') + String(m.text).slice(0, 300); }).join('\n');
             var kick = prev ? 'Khách này đã trò chuyện với em trước đó:\n' + prev + '\n---\nKhách vừa gọi tới. Chào lại thật ngắn (gọi tên nếu đã biết), KHÔNG hỏi lại điều khách đã nói, rồi tiếp tục tư vấn từ chỗ đang dở.'
-                            : 'Khách vừa gọi tới. Chào thật ngắn, giới thiệu là tư vấn viên Nghề Trader, rồi xin tên khách.';
+                            : (IB ? 'Khách vừa gọi tới. Chào thật ngắn, giới thiệu là tư vấn viên đội ngũ TradePro, hỏi nhẹ anh/chị đã đầu tư cùng TradePro chưa hay đang tìm thêm nguồn thu nhập.' : 'Khách vừa gọi tới. Chào thật ngắn, giới thiệu là tư vấn viên Nghề Trader, rồi xin tên khách.');
             ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: kick }] }], turnComplete: true } }));
             g.maxT = setTimeout(function () { glEnd('Cuộc gọi đã hết thời gian 10 phút. Anh/chị cần hỗ trợ thêm thì bấm **📞** để gọi lại, hoặc nhắn ' + ZALO + ' nhé.'); }, 10 * 60 * 1000);
             return;
@@ -956,7 +962,7 @@
         var re = el('button', 'ntc-reset'); re.type = 'button'; re.textContent = 'Bắt đầu cuộc trò chuyện mới';
         re.addEventListener('click', function () { forgetChat(); location.reload(); });
         body.appendChild(re); scrollDown();
-      } else addBot(WELCOME, { id: 'welcome' });
+      } else addBot(WELCOME, IB ? {} : { id: 'welcome' });
       setChips(STARTERS);
     }
     setTimeout(function () { if (window.matchMedia('(min-width:561px)').matches) input.focus(); }, 50);

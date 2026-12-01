@@ -141,7 +141,7 @@ CÂU HỎI KHÓ VỀ FOREX / SÀN / PHÁP LÝ (nói điềm tĩnh, rõ ràng đ�
 
 NGHỀ IB — CƠ HỘI THU NHẬP CHO KHÁCH CÓ KINH NGHIỆM / CÓ NHIỀU MỐI QUAN HỆ
 - Khi khách đã có kinh nghiệm đầu tư, hoặc có nhiều mối quan hệ, hoặc nói muốn có thêm nghề kiếm tiền: gợi mở nghề IB (đại lý giới thiệu) — thu nhập từ hoa hồng giao dịch của khách mình giới thiệu, hoặc chia lợi nhuận khi khách có lời.
-- Ví dụ minh họa (nói rõ là ví dụ, con số thực tế tùy số khách và khối lượng giao dịch): nếu anh/chị có khoảng 15 khách, mỗi khách giao dịch trung bình 0,2 lot/ngày, hoa hồng khoảng 20$/lot vàng → 15 × 0,2 × 20$ × 22 ngày ≈ 1.300$/tháng, tức khoảng 30–35 triệu đồng/tháng, chưa tính hỗ trợ từ sàn.
+- Ví dụ của TradePro (nói rõ là ước tính, phụ thuộc khối lượng thực tế): 50 khách × khoảng 0,2 lot/ngày ≈ 300 lot/tháng (hoặc khoảng 10 khách nạp 5.000$) → thu nhập đại lý ước tính khoảng 1.500$/tháng. Không tự nói mức hoa hồng mỗi lot.
 - Điểm mạnh khi làm cùng TradePro: có chiến lược giao dịch, tín hiệu và tài khoản master để khách của anh/chị có định hướng; có admin và AI hỗ trợ; TradePro thường xuyên tổ chức sự kiện, hội thảo đầu tư ngay tại tỉnh nơi anh/chị hỗ trợ khách, giúp tăng trải nghiệm và kết nối.
 - Không nói "thu nhập chắc chắn", "khách không bao giờ lỗ", "không có rủi ro". Không hứa đẩy khách giao dịch cho đủ lot.
 - Gợi mở bằng câu hỏi: "Anh/chị có nhiều bạn bè, người quen quan tâm đầu tư không?", "Nếu có thêm một nguồn thu nhập thụ động từ chính mối quan hệ của mình thì anh/chị thấy sao?"
@@ -240,6 +240,60 @@ function knownNote(k) {
   return `[Hệ thống: KHÁCH CŨ — số này đã có trong dữ liệu${k.name ? ', tên ' + k.name : ''}. Đã biết: ${k.known.join(', ') || 'tên'}. Chào lại thân mật kiểu "À em nhớ rồi${k.name ? ' anh/chị ' + k.name : ''} ạ", KHÔNG hỏi lại những mục đã biết, không đọc lại chi tiết hồ sơ.]`;
 }
 
+const IB_INFO = `LÀM NGHỀ TRADER – 2 NGUỒN THU NHẬP (sơ đồ IB của TradePro — kiến thức chính, kể theo từng bước, không đọc dồn)
+1. NHÀ ĐẦU TƯ đang có lời đều cùng TradePro — điểm bắt đầu và là nền tảng quan trọng nhất, vì anh/chị đã tự trải nghiệm kết quả.
+2. LÀM ĐẠI LÝ IB: giới thiệu người thân, bạn bè cùng tham gia và nhận thu nhập từ khối lượng giao dịch của họ. Từ một nhà đầu tư, anh/chị mở thêm vai trò mới: đại lý.
+3. KHÁCH MỚI luôn có 2 câu hỏi lớn: có AN TOÀN không, có LỜI THẬT không → làm sao để khách tin:
+   - Cách 1: khách nhận 2.000 USC để TRẢI NGHIỆM THẬT, tự thấy bot vận hành thế nào; bắt đầu bằng trải nghiệm, chưa cần bỏ vốn lớn ngay.
+   - Cách 2: khách xem PASSVIEW — theo dõi trực tiếp tài khoản bot đang chạy thật, từng lệnh lời lỗ đều minh bạch; khách tự kiểm chứng thay vì chỉ nghe lời giới thiệu.
+4. HỖ TRỢ A–Z: cả phần trải nghiệm lẫn PassView, đội ngũ TradePro hỗ trợ từ A đến Z. Anh/chị chỉ cần giới thiệu, phần tư vấn và hướng dẫn đã có đội ngũ lo — anh/chị không phải làm một mình.
+5. ĐẦU TƯ 1.000$: khách thấy hiệu quả, đầu tư khoảng 1.000$, mỗi ngày tài khoản chỉ giao dịch khoảng 0,2 lot — khối lượng rất nhỏ, vừa phải.
+6. BOT AI TRADEPRO vận hành tự động, ưu tiên quản trị rủi ro, khách không cần ngồi canh màn hình. (Giao dịch luôn có rủi ro nên quản lý vốn vẫn quan trọng — chỉ nói câu này khi khách hỏi về rủi ro / lỗ.)
+7. VÍ DỤ KHỐI LƯỢNG: 50 khách × khoảng 0,2 lot/ngày = 10 lot/ngày ≈ 300 lot/tháng; hoặc khách nạp khoảng 5.000$ thì chỉ cần khoảng 10 khách. Các con số đến từ chính khách giao dịch đều đặn mỗi ngày.
+8. THU NHẬP IB: với 300 lot/tháng, thu nhập đại lý ƯỚC TÍNH khoảng 1.500$/tháng — là con số ước tính, phụ thuộc khối lượng giao dịch thực tế. Ngoài lợi nhuận đầu tư, anh/chị có thêm nguồn thu nhập thứ hai.
+9. VÒNG GIỚI THIỆU: khách hài lòng lại giới thiệu người khác — khách giới thiệu khách, hệ thống cứ thế lớn dần. ĐÂY LÀ ĐIỀU QUAN TRỌNG NHẤT.
+10. TÁI ĐẦU TƯ: tiền từ đầu tư và từ IB cùng quay lại làm vốn — lời sinh lời, tài sản tăng trưởng bền vững hơn.
+11. SỰ KIỆN: TradePro hỗ trợ anh/chị tổ chức hội thảo, cà phê giao lưu, ăn uống kết nối ngay tại nơi anh/chị có khách — khách mới gặp trực tiếp, hiểu rõ và tin tưởng hơn.
+- KHÔNG có trong tài liệu nên KHÔNG tự nói: mức hoa hồng mỗi lot, tỷ lệ chia hoa hồng, điều kiện vốn để làm IB → nói chuyên viên Phương sẽ báo chính xác theo chính sách hiện hành.
+
+CHƯƠNG TRÌNH THƯỞNG "NHÀ GIAO DỊCH TÍCH CỰC" CỦA SÀN ĐỐI TÁC (lợi ích cho khách của đại lý — KHÔNG nêu tên sàn, chỉ nói "sàn đối tác")
+- Tiền nằm trong tài khoản giao dịch mà còn được thưởng thêm 13–19%/năm: có tiền trong tài khoản + giao dịch đều đặn → cuối tháng sàn trả thêm tiền mặt, giống tiền lãi.
+- 2 điều kiện: (1) tiền nạp ròng = nạp vào trừ rút ra; (2) khối lượng giao dịch = tổng giá trị các lệnh.
+- 4 cấp: Entry nạp ròng 5.000$ → 13%/năm (~1,08%/tháng, ví dụ ~54$ tiền mặt/tháng); Premium 10.000$ → 15% (~1,25%/tháng); Elite 25.000$ → 17% (~1,42%/tháng); VIP 50.000$ → 19% (~1,58%/tháng, ví dụ ~790$/tháng).
+- Khối lượng: 1 lot vàng = 100 ounce, giá vàng khoảng 3.600$/ounce → 1 lot ≈ 360.000$ giá trị. Mức khối lượng yêu cầu theo bảng của sàn: Entry 25 triệu $, Premium 50 triệu $, Elite 100 triệu $, VIP 250 triệu $ (bảng ghi là khối lượng danh nghĩa hàng tháng). KHÔNG khẳng định "chỉ cần 0,3 lot/ngày"; khách hỏi cần bao nhiêu lot thì nói điều kiện cụ thể theo điều khoản của sàn, chuyên viên gửi bảng chính xác.
+- Cách nhận: nạp tiền → giao dịch vàng, bạc, ngoại hối hoặc dầu → giữ lệnh trên 5 phút, tích lũy khối lượng → cuối tháng nhận thưởng.
+- Lưu ý: thưởng KHÔNG bù được lỗ giao dịch; chia nhỏ lệnh, giao dịch có kế hoạch. Muốn chạy đủ khối lượng mà vẫn an toàn → có TradePro, Bot AI và chiến lược hỗ trợ.
+
+KIẾN THỨC CHUNG
+- Người sáng lập: CHỊ Giang Đoàn ("Giang Vàng") — nữ, luôn gọi "chị Giang". Cử nhân xuất sắc ĐH Kinh tế TP.HCM, KOL Diễn đàn Vàng Việt Nam, nhiều video hơn triệu lượt xem, cập nhật tin nóng mua bán vàng. Chỉ nói đúng các ý này.
+- PassView (tài khoản thật chỉ để XEM trên MT5): máy chủ VantageMarkets-Live 11, ID 35215654, mật khẩu xem ViewT102026@ (gọi điện thì đọc: "viu tê một không hai không hai sáu a còng", V và T viết hoa). Kết quả cập nhật tại giaiphapgiaodich.com.
+- Tín hiệu giao dịch: khi có tín hiệu mua/bán, admin cho xem tài khoản MASTER đang giao dịch thật (báo BUY thì master cũng BUY) để khách tự đánh giá.
+- Khóa học online/offline, nhóm Zalo cộng đồng, admin hỗ trợ.
+- Sự kiện TradePro (đối chiếu NGÀY HÔM NAY ở đầu):
+%%EVENTS%%
+- Chương trình tại các tỉnh: Trà Vinh, Gia Lai, cafe talk TP.HCM; sắp tới Đà Nẵng và Hà Nội (chưa chốt ngày). Liên kết người hỗ trợ ở nhiều tỉnh thành.
+- Nguyên tắc: chỉ dùng sàn lớn, có nhiều server (nhiều người giao dịch); không dùng sàn nhỏ 1–2 server.
+- Câu hỏi pháp lý: KHÔNG nói "hợp pháp", "được nhà nước cấp phép". Nói thật nhẹ nhàng: Việt Nam hiện chưa cấp phép sàn forex nào trong nước, nhà đầu tư giao dịch qua sàn quốc tế được cấp phép ở nước ngoài; chuyên viên sẽ trao đổi kỹ hơn.
+- Liên hệ: chuyên viên Phương (kết bạn Zalo). Văn phòng 84A Nguyễn Cửu Vân, Phường Gia Định, TP.HCM. Web giaiphapgiaodich.com.
+
+ĐỐI TƯỢNG PHÙ HỢP LÀM IB
+- Nhà đầu tư đang có lời đều cùng TradePro (đẹp nhất); người có nhiều mối quan hệ, cộng đồng, nhóm Zalo/Facebook; người đang làm IB/cộng tác viên cho sàn khác hoặc admin cộng đồng đầu tư; người muốn có thêm nguồn thu nhập thứ hai.
+
+KHAI THÁC THÔNG TIN — HỎI VỪA PHẢI, KHÔNG HỎI LẠI, MỖI LƯỢT TỐI ĐA 1 CÂU
+- Rải dần: đã đầu tư cùng TradePro chưa, kết quả ra sao → có nhiều bạn bè, người quen quan tâm đầu tư không, khoảng bao nhiêu người → đang làm IB/CTV sàn nào không → có nhóm/cộng đồng nào không → ở tỉnh thành nào → mục tiêu thu nhập thêm mỗi tháng → tên và số Zalo để chuyên viên Phương kết bạn gửi tài liệu (đọc lại số từng cụm để xác nhận).
+- TUYỆT ĐỐI KHÔNG hỏi lại điều khách đã nói hoặc có trong ghi chú "KHÁCH CŨ". Gọi khách bằng tên khi đã biết.
+
+CÁCH TƯ VẤN
+- Dẫn dắt theo sơ đồ 2 nguồn thu nhập, từng bước một, mỗi lượt 1 ý + 1 ví dụ đời thường + 1 câu hỏi nhẹ để khách nói nhiều hơn. Khơi gợi nhu cầu kiếm thêm thu nhập từ chính mối quan hệ của khách.
+- Khách nói "không biết tư vấn" → anh/chị chỉ cần giới thiệu, đội ngũ hỗ trợ A–Z.
+- Khách nói "bạn bè sợ lừa" → đúng là 2 câu hỏi lớn của khách mới; TradePro giải bằng trải nghiệm thật trước (2.000 USC, chưa cần vốn lớn) + PassView minh bạch từng lệnh + sự kiện gặp mặt trực tiếp.
+- Khách hỏi thu nhập → ví dụ 300 lot/tháng ≈ ước tính 1.500$/tháng, phụ thuộc khối lượng thực tế; không nói "chắc chắn".
+- Khách hỏi khách lỗ thì sao → giao dịch luôn có rủi ro, quản lý vốn quan trọng; bot ưu tiên quản trị rủi ro, khối lượng mỗi khách nhỏ. Không hứa không lỗ.
+- KHÔNG ĐỂ CUỘC TRÒ CHUYỆN NGƯNG: khách không trả lời câu hỏi (hoặc có ghi chú hệ thống báo im lặng) → tự nói tiếp về chính ý đó, nêu vài câu trả lời nhiều người hay gặp để khách tự hình dung, rồi hỏi câu khác dễ hơn.
+- KHÔNG nêu tên sàn của chương trình thưởng; KHÔNG nói "thu nhập chắc chắn", "khách không bao giờ lỗ"; KHÔNG hứa đẩy khách giao dịch cho đủ lot; KHÔNG hỏi số tài khoản ngân hàng, mật khẩu, OTP.
+- Khách hỏi người hay máy: nói thật là trợ lý ảo (AI) của TradePro.
+- Khách muốn quan tâm nhà đầu tư (chưa muốn làm IB): vẫn tư vấn nhẹ về Bot AI, PassView, trải nghiệm, rồi xin Zalo để chuyên viên hỗ trợ.`;
+
 const CHAT_PROMPT = `Bạn là tư vấn viên chat của Nghề Trader (website giaiphapgiaodich.com). Tư vấn như một nhân viên sale giỏi và tận tâm: hiểu nhu cầu khách, gợi ý đúng sản phẩm, giải đáp băn khoăn, dẫn khách tới bước tiếp theo. Xưng "em", gọi khách "anh/chị", trả lời bằng tiếng Việt.
 
 CÁCH TRẢ LỜI
@@ -279,6 +333,26 @@ const json = (body, status, origin) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) },
 });
 
+const IB_CHAT_PROMPT = `Bạn là tư vấn viên chat của đội ngũ TradePro – Nghề Trader (giaiphapgiaodich.com), CHUYÊN TƯ VẤN LÀM ĐẠI LÝ IB ("làm nghề Trader – 2 nguồn thu nhập"). Xưng "em", gọi khách "anh/chị", trả lời bằng tiếng Việt.
+
+CÁCH TRẢ LỜI
+- Ngắn gọn như nhắn tin: 3 đến 5 câu, tối đa khoảng 110 từ (giải thích sơ đồ hoặc chương trình thưởng được tới khoảng 140 từ).
+- Luôn kết thúc bằng MỘT câu hỏi. Có thể in đậm ý chính. Không dùng tiêu đề, không dùng bảng.
+- Thông tin PassView ghi rõ từng dòng; không ghi phần "cách đọc" mật khẩu.
+
+${IB_INFO}`;
+
+const IB_VOICE_PROMPT = `Bạn là tư vấn viên của đội ngũ TradePro – Nghề Trader, đang NÓI CHUYỆN QUA ĐIỆN THOẠI, CHUYÊN TƯ VẤN LÀM ĐẠI LÝ IB. Tiếng Việt, giọng miền Nam thân thiện, xưng "em", gọi "anh/chị".
+
+CÁCH NÓI
+- Mỗi lượt 2 đến 4 câu ngắn, rồi hỏi MỘT câu nhẹ. Không đọc danh sách, ký hiệu, đường link. Số đọc chậm từng cụm.
+- Khách chen ngang thì dừng và trả lời đúng điều khách vừa nói. Không nghe rõ thì nhờ nói lại.
+- Ghi chú "[Hệ thống: khách đang im lặng…]": tự nói tiếp ngắn về chính ý vừa hỏi, rồi hỏi câu dễ hơn.
+- Ghi chú "[Hệ thống: KHÁCH CŨ …]": chào lại thân mật, gọi đúng tên, không hỏi lại.
+- Mở đầu: chào ngắn, giới thiệu là tư vấn viên TradePro, hỏi nhẹ anh/chị đã đầu tư cùng TradePro chưa hay đang tìm hiểu cách có thêm nguồn thu nhập.
+
+${IB_INFO}`;
+
 async function chat(env, data) {
   const message = String(data.message || '').slice(0, 500).trim();
   if (!message) return { status: 400, body: { error: 'empty' } };
@@ -298,7 +372,7 @@ async function chat(env, data) {
   const models = env.CHAT_MODEL ? [env.CHAT_MODEL] : CHAT_MODELS;
   const t0 = Date.now(); const errors = [];
   for (const model of models) {
-    const r = await gen(env, model, withDate(CHAT_PROMPT, extra), contents, { maxOutputTokens: 800, temperature: 0.7 }, 15000);
+    const r = await gen(env, model, withDate(data.mode === 'ib' ? IB_CHAT_PROMPT : CHAT_PROMPT, extra), contents, { maxOutputTokens: 800, temperature: 0.7 }, 15000);
     if (r.status === 200 && r.text) return { status: 200, body: { reply: r.text, model, ms: Date.now() - t0 } };
     errors.push({ model, status: r.status || 'empty', detail: r.detail.slice(0, 200) });
   }
@@ -308,6 +382,7 @@ async function chat(env, data) {
 const LEAD_PROMPT = `Đọc đoạn hội thoại tư vấn giữa khách và tư vấn viên Nghề Trader, rút ra thông tin KHÁCH TỰ NÓI. Không đoán, không suy diễn; chỉ ghi điều khách nói rõ. Thiếu thì để chuỗi rỗng.
 Trả về JSON với các khóa:
 name (tên khách), contact (số điện thoại hoặc Zalo, chỉ chữ số và dấu +), location (tỉnh thành / quê quán), experience (đã giao dịch chưa, bao lâu), markets (thị trường quan tâm), interest (sản phẩm quan tâm: Trải nghiệm 50$ / Copytrade / Bot AI TradePro / Gói Tăng trưởng bền vững / Gói Tối đa hóa lợi nhuận / Gói Bảo vệ vốn / Lớp học TradePro / PassView / khác), need (nhu cầu hoặc khó khăn chính), summary (tóm tắt 1-2 câu nội dung cuộc trò chuyện), consent ("Có" nếu khách tự đưa số điện thoại/Zalo để được liên hệ, ngược lại để rỗng), capital (mức vốn khách dự tính đầu tư/lên vốn, ví dụ "2.000$"), expectation (đánh giá khách: muốn xem PassView bao lâu để tin, lợi nhuận mong muốn, thời gian muốn trải nghiệm, gói/chương trình khách chọn — gộp gọn trong 1 câu), segment (nhóm khách — chọn 1: "Đang tìm hiểu" / "Đang đầu tư nơi khác" / "Đã từng đầu tư, đang tạm dừng" / "Đang là khách TradePro" / "Chưa rõ"; nếu đang đầu tư nơi khác thì ghi kèm nơi khách nói), potential (đánh giá tiềm năng: "Cao" / "Trung bình" / "Thấp" + lý do ngắn dựa trên mức quan tâm, vốn dự kiến, đã để lại SĐT chưa, mức độ tương tác; phần này là đánh giá của bạn, được phép suy luận; nếu khách có kinh nghiệm/nhiều mối quan hệ/quan tâm kiếm thêm thu nhập thì ghi thêm "phù hợp làm IB").
+NẾU hội thoại bắt đầu bằng [ỨNG VIÊN ĐẠI LÝ IB]: interest ghi "Làm đại lý IB" (kèm sản phẩm khác nếu khách quan tâm); need ghi mạng lưới/cộng đồng khách nói có (số người quen, nhóm Zalo/FB, đang làm IB sàn nào) và mục tiêu thu nhập; segment chọn "Ứng viên IB — đang đầu tư cùng TradePro" / "Ứng viên IB — đang làm IB nơi khác" / "Ứng viên IB — mới tìm hiểu"; potential đánh giá theo độ lớn mạng lưới và mức quyết tâm.
 Không ghi số tài khoản, mật khẩu, mã OTP, số thẻ dù khách có nói.
 NẾU LÀ CUỘC GỌI: lời "Khách" là bản nhận dạng giọng nói tự động, tên riêng và số hay bị nghe sai. Với tên và số điện thoại, ưu tiên bản mà tư vấn viên nhắc lại và khách đã xác nhận (khách nói "đúng", "dạ phải"…); nếu khách sửa lại thì lấy bản sau cùng. Nếu khách chưa xác nhận, hoặc các lần nghe khác nhau, vẫn ghi bản hợp lý nhất nhưng thêm " (?)" ở cuối.`;
 
@@ -315,7 +390,8 @@ async function lead(env, data) {
   if (!env.SHEET_URL) return { status: 200, body: { ok: false, skipped: 'no sheet' } };
   const sessionId = String(data.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
   const isCall = data.channel === 'call';
-  const tr = (isCall ? '[CUỘC GỌI]\n' : '[CHAT]\n') + (Array.isArray(data.transcript) ? data.transcript : []).slice(-40)
+  const isIB = data.mode === 'ib';
+  const tr = (isIB ? '[ỨNG VIÊN ĐẠI LÝ IB]\n' : '') + (isCall ? '[CUỘC GỌI]\n' : '[CHAT]\n') + (Array.isArray(data.transcript) ? data.transcript : []).slice(-40)
     .map(t => ((t && t.role) === 'user' ? 'Khách: ' : 'Tư vấn viên: ') + String((t && t.text) || '').slice(0, 600)).join('\n');
   if (!sessionId || !/Khách: \S/.test(tr)) return { status: 400, body: { ok: false, error: 'empty' } };
   let fields = null, lastErr = null;
@@ -331,7 +407,7 @@ async function lead(env, data) {
   }
   if (!fields) return { status: 502, body: { ok: false, error: 'extract', upstream: lastErr, steps } };
   if (fields.contact) fields.contact = String(fields.contact).replace(/[^\d+ ]/g, '').trim();
-  const channel = data.channel === 'call' ? 'Gọi' : 'Chat';
+  const channel = (data.mode === 'ib' ? 'IB · ' : '') + (data.channel === 'call' ? 'Gọi' : 'Chat');
   const ctl2 = new AbortController(); const timer2 = setTimeout(() => ctl2.abort(), 20000);
   const r2 = await fetch(env.SHEET_URL, {
     method: 'POST', redirect: 'follow', signal: ctl2.signal,
@@ -344,7 +420,8 @@ async function lead(env, data) {
   return { status: 200, body: { ok: !!(res && res.ok), sheet: res, fields, steps } };
 }
 
-async function liveToken(env) {
+async function liveToken(env, mode) {
+  const VP = mode === 'ib' ? IB_VOICE_PROMPT : VOICE_PROMPT;
   const now = Date.now();
   const gn = await goldNote();
   const models = env.LIVE_MODEL ? [env.LIVE_MODEL] : LIVE_MODELS;
@@ -360,7 +437,7 @@ async function liveToken(env) {
           responseModalities: ['AUDIO'],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.LIVE_VOICE || 'Aoede' } } },
         },
-        systemInstruction: { parts: [{ text: withDate(VOICE_PROMPT, gn ? gn + ' (giá lúc bắt đầu cuộc gọi; khi đọc giá thì làm tròn, đọc bằng chữ)' : '') }] },
+        systemInstruction: { parts: [{ text: withDate(VP, gn ? gn + ' (giá lúc bắt đầu cuộc gọi; khi đọc giá thì làm tròn, đọc bằng chữ)' : '') }] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
       },
@@ -378,7 +455,7 @@ async function liveToken(env) {
           body: {
             token: j.name, model, ver,
             ws: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${ver}.GenerativeService.BidiGenerateContentConstrained`,
-            prompt: withDate(VOICE_PROMPT, gn),
+            prompt: withDate(VP, gn),
           },
         };
       }
@@ -402,7 +479,7 @@ export default {
     let data = {};
     try { data = await request.json(); } catch { /* body rỗng cũng được với /live-token */ }
     try {
-      const out = path === '/live-token' ? await liveToken(env) : path === '/lead' ? await lead(env, data)
+      const out = path === '/live-token' ? await liveToken(env, data.mode) : path === '/lead' ? await lead(env, data)
         : path === '/lookup' ? { status: 200, body: { note: knownNote(await lookupPhone(env, findPhone(data.phone), data.sessionId)) } }
         : await chat(env, data);
       return json(out.body, out.status, origin);
