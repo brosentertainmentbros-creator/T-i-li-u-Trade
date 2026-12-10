@@ -53,7 +53,7 @@
     };
     r.onerror = function (e) {
       if (rec !== r) return;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { rec = null; muted = true; ui('Không mở được mic · kiểm tra quyền micro (vẫn dùng được ô gõ câu hỏi + nút Mời)'); }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { rec = null; muted = true; $('askRow').hidden = false; ui('Không mở được mic · kiểm tra quyền micro (vẫn dùng được ô gõ câu hỏi + nút Mời)'); }
     };
     r.onend = function () { if (rec === r) { rec = null; setTimeout(listen, 300); } };
     try { r.start(); } catch (x) { rec = null; }
@@ -184,7 +184,7 @@
     F.setVoiceMode($('voiceMode').checked); F.start(); muted = false; context = []; pending = [];
     startedAt = Date.now(); tick(); timer = setInterval(tick, 1000);
     poll = setInterval(function () { if (F.questionReady()) ask(F.question); }, 200);
-    if (!SR) ui('Trình duyệt này không nhận giọng nói · dùng ô gõ câu hỏi + nút Mời AI (nên dùng Chrome)'); else listen();
+    if (!SR) { $('askRow').hidden = false; } if (!SR) ui('Trình duyệt này không nhận giọng nói · dùng ô gõ câu hỏi + nút Mời AI (nên dùng Chrome)'); else listen();
     ui();
   };
   $('invite').onclick = function () {

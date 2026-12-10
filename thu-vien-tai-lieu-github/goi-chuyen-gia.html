@@ -59,14 +59,14 @@ button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transfor
     <button id="mic" disabled>🎤 Tắt/bật mic</button>
     <button id="end" hidden>Kết thúc cuộc gọi</button>
   </div>
-  <div class="ask"><input id="typed" placeholder="Hoặc gõ câu hỏi rồi bấm Mời AI trả lời…" maxlength="1000" autocomplete="off"></div>
+  <div class="ask" id="askRow" hidden><input id="typed" placeholder="Micro không dùng được · gõ câu hỏi rồi bấm Mời AI trả lời" maxlength="1000" autocomplete="off"></div>
   <div class="opts"><label><input type="checkbox" id="voiceMode" checked> Cho phép gọi AI bằng giọng nói (“TradePro ơi…”, “Chuyên gia ơi…”)</label></div>
   <div id="captions" aria-live="polite"></div>
   <section id="calc" hidden><h2><span id="calcTitle">Mô phỏng</span><button id="calcClose" type="button">Ẩn bảng</button></h2><table id="calcTable"></table><small>Ví dụ giả định để minh họa, tính bằng công thức tuyến tính / quyền chọn tại đáo hạn; chưa gồm ký quỹ, spread, phí giữ lệnh, chênh lệch giá trong nước – quốc tế nếu không nhập.</small></section>
 </section>
 <div class="guide"><b>Cách dùng trong buổi tọa đàm</b><ul>
 <li>Anh Tâm và khách cứ trò chuyện bình thường — AI <b>chỉ nghe, không chen vào</b>.</li>
-<li>Muốn hỏi AI: gọi <b>“TradePro ơi…”</b>, <b>“TradePro AI…”</b>, <b>“Chuyên gia ơi…”</b> hoặc <b>“AI ơi…”</b> ở đầu câu, rồi nói hết câu hỏi. Hoặc bấm <b>Mời AI trả lời</b> sau khi khách vừa hỏi.</li>
+<li>Muốn hỏi AI: cứ <b>nói</b> “TradePro ơi…”, “Chuyên gia ơi…” hoặc “AI ơi…” ở đầu câu rồi hỏi luôn — không cần gõ, không cần bấm. Nếu khách vừa hỏi mà quên gọi tên, anh Tâm bấm <b>Mời AI trả lời</b>.</li>
 <li>AI trả lời <b>một lượt</b> rồi im. Có người nói chen hoặc bấm <b>Dừng AI</b> là AI ngừng ngay.</li>
 <li>Muốn xem bảng tính: “TradePro ơi, cho anh chị xem bảng tính trường hợp này”.</li></ul></div>
 <p class="legal">TradePro AI là trợ lý trí tuệ nhân tạo, không phải chuyên gia là người thật. Nội dung chỉ để giải thích và mô phỏng kiến thức, không phải khuyến nghị đầu tư; không đặt lệnh, không chuyển tiền, không hỏi tài khoản, mật khẩu hay OTP. Lời nói được nhận dạng trên trình duyệt (Google) để nắm ngữ cảnh; câu hỏi được gửi tới AI khi được mời. Trang không ghi âm và không lưu lời nói.</p>
@@ -76,5 +76,5 @@ button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transfor
 <p>Không ghi âm, không lưu lời nói. Khi được mời, câu hỏi và đoạn ngữ cảnh gần nhất được gửi tới dịch vụ AI để trả lời.</p>
 <label><input type="checkbox" id="consentCheck"> Anh Tâm và những người tham gia đã đồng ý bật micro.</label>
 <div class="row"><button id="consentNo" type="button">Hủy</button><button id="consentYes" type="button">Đồng ý & bắt đầu</button></div></div></div>
-<script src="hedge-calc.js?v=1"></script><script src="expert-floor.js?v=1"></script><script src="expert-call.js?v=2"></script>
+<script src="hedge-calc.js?v=1"></script><script src="expert-floor.js?v=1"></script><script src="expert-call.js?v=3"></script>
 </body></html>

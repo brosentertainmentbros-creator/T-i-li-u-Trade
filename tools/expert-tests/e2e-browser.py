@@ -51,7 +51,7 @@ with sync_playwright() as p:
   # 16 echo: ai speaking text heard -> no bargein
   res['Mời khi chưa có câu hỏi → không nói']=True
   pg.click('#invite'); pg.wait_for_timeout(200); res['Mời khi chưa có câu hỏi → không nói']= pg.evaluate('__fetches')==1 and st()=='standby'
-  pg.fill('#typed','Nếu giá tăng thì lệnh SELL lỗ vậy phòng hộ làm gì'); pg.click('#invite'); pg.wait_for_timeout(250)
+  pg.evaluate("document.getElementById('askRow').hidden=false"); pg.fill('#typed','Nếu giá tăng thì lệnh SELL lỗ vậy phòng hộ làm gì'); pg.click('#invite'); pg.wait_for_timeout(250)
   pg.evaluate('say("anh chị có hai mươi lượng vàng",false)'); pg.wait_for_timeout(100)
   res['16 tiếng loa không tự ngắt']= st()=='speaking'
   # 6 barge-in
@@ -59,13 +59,13 @@ with sync_playwright() as p:
   res['6 khách chen lời → dừng']= st()=='standby' and pg.evaluate('__expertDebug.F.playOpen')==False
   pg.wait_for_timeout(1500); res['không tự nói tiếp sau khi bị ngắt']= st()=='standby' and pg.evaluate('__ws.length')==2
   # 7 stop button
-  pg.fill('#typed','Vốn bao nhiêu thì phòng hộ được'); pg.click('#invite'); pg.wait_for_timeout(250); pg.click('#stop'); pg.wait_for_timeout(600)
+  pg.evaluate("document.getElementById('askRow').hidden=false"); pg.fill('#typed','Vốn bao nhiêu thì phòng hộ được'); pg.click('#invite'); pg.wait_for_timeout(250); pg.click('#stop'); pg.wait_for_timeout(600)
   res['7 nút Dừng AI']= st()=='standby'
   # double invite
-  n=pg.evaluate('__fetches'); pg.fill('#typed','Hỏi thử'); pg.evaluate("document.getElementById('invite').click();document.getElementById('invite').click();"); pg.wait_for_timeout(2600)
+  n=pg.evaluate('__fetches'); pg.evaluate("document.getElementById('askRow').hidden=false"); pg.fill('#typed','Hỏi thử'); pg.evaluate("document.getElementById('invite').click();document.getElementById('invite').click();"); pg.wait_for_timeout(2600)
   res['bấm Mời 2 lần chỉ 1 lượt']= pg.evaluate('__fetches')==n+1 and st()=='standby'
   # 14/15 network drop
-  pg.evaluate('__dropNext=true'); pg.fill('#typed','Câu hỏi khi mất mạng'); pg.click('#invite'); pg.wait_for_timeout(500)
+  pg.evaluate('__dropNext=true'); pg.evaluate("document.getElementById('askRow').hidden=false"); pg.fill('#typed','Câu hỏi khi mất mạng'); pg.click('#invite'); pg.wait_for_timeout(500)
   s1=st(); w=pg.evaluate('__ws.length'); pg.wait_for_timeout(2000)
   res['14/15 mất mạng: dừng, không tự phát lại']= s1=='standby' and pg.evaluate('__ws.length')==w and 'Mất kết nối' in pg.inner_text('#status')
   # table
