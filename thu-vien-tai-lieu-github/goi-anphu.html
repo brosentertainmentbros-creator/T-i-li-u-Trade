@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>📞 Gọi tư vấn điện mặt trời · An Phú Solar</title>
+<link rel="icon" type="image/svg+xml" href="assets/anphu-call-icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="assets/anphu-call-icon-192.png"><link rel="apple-touch-icon" href="assets/anphu-call-icon-192.png">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b2a5b">
+<meta property="og:title" content="📞 Gọi tư vấn điện mặt trời – An Phú Solar">
+<meta property="og:description" content="Chạm để nói chuyện trực tiếp với trợ lý AI về điện mặt trời hòa lưới, hybrid, pin lưu trữ – khảo sát miễn phí tại nhà.">
+<meta property="og:image" content="https://brosentertainmentbros-creator.github.io/T-i-li-u-Trade/thu-vien-tai-lieu-github/assets/og-goi-anphu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:url" content="https://brosentertainmentbros-creator.github.io/T-i-li-u-Trade/thu-vien-tai-lieu-github/goi-anphu.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://brosentertainmentbros-creator.github.io/T-i-li-u-Trade/thu-vien-tai-lieu-github/assets/og-goi-anphu.jpg">
+<style>
+:root{--red:#e0262d;--red2:#ff4a4f}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#0b0b0c;color:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transition:opacity .35s}
+#idle{filter:brightness(.8)}#vid{opacity:0}
+body[data-s=speaking] #vid{opacity:1}
+#glow{position:fixed;inset:0;pointer-events:none;transition:box-shadow .3s}
+body[data-s=speaking] #glow{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:inset 0 0 26px 6px #fbbf2480}50%{box-shadow:inset 0 0 70px 20px #fbbf24d0}}
+.shade{position:fixed;left:0;right:0;pointer-events:none}.shade.t{top:0;height:130px;background:linear-gradient(#000a,#0000)}.shade.b{bottom:0;height:260px;background:linear-gradient(#0000,#000d)}
+header{position:fixed;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.who b{display:block;font-size:20px;letter-spacing:2px;font-weight:800}.who b i{font-style:normal;color:#fbbf24}
+.who span{font-size:13px;color:#d6d9dd}
+#timer{font-variant-numeric:tabular-nums;font-size:13px;background:#0008;border-radius:99px;padding:4px 10px}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(92vw,760px);text-align:center;font-size:clamp(15px,2.2vw,19px);text-shadow:0 1px 3px #000}
+#cap span{background:#000a;border-radius:10px;padding:3px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.7}
+#status{position:fixed;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#cfd3d8}
+body[data-s=speaking] #status{color:#fde68a}
+.bar{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:22px}
+.btn{width:62px;height:62px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:#ffffff2a;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .1s,background .2s}
+.btn:active{transform:scale(.93)}.btn svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn[disabled]{opacity:.3;cursor:default}
+#mic{width:80px;height:80px;background:#fff;color:#111}#mic svg{width:34px;height:34px}
+#mic[data-off=true]{background:#ffffff2a;color:#fff}#mic .slash{display:none}#mic[data-off=true] .slash{display:inline}
+body[data-s=listening] #mic:not([data-off=true]){animation:ring 1.6s infinite}@keyframes ring{0%{box-shadow:0 0 0 0 #fff8}70%{box-shadow:0 0 0 16px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+#end{background:var(--red)}#end svg{transform:rotate(135deg)}
+#start{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;color:#fff;font:600 15px system-ui;cursor:pointer}
+#start i{width:84px;height:84px;border-radius:50%;background:#16a34a;display:grid;place-items:center;box-shadow:0 8px 34px #16a34a70}#start svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2}
+#calc{position:fixed;top:calc(74px + env(safe-area-inset-top));right:14px;width:min(380px,calc(100vw - 28px));background:#121315ee;border:1px solid #5a2a2e;border-radius:16px;padding:12px 14px;backdrop-filter:blur(8px)}
+#calc h2{font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#calc h2 button{background:#ffffff1a;color:#fff;border:0;border-radius:8px;padding:3px 9px;cursor:pointer}
+#calc table{width:100%;border-collapse:collapse;font-size:13px}#calc th{text-align:left;font-weight:400;color:#c4c8ce;padding:5px 2px;border-top:1px solid #ffffff14}#calc td{text-align:right;font-weight:700;padding:5px 2px;border-top:1px solid #ffffff14;font-variant-numeric:tabular-nums}
+#calc small{display:block;color:#8d939b;font-size:10.5px;margin-top:6px}
+.legal{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:10px;color:#ffffff70;padding:0 10px}
+body:not([data-s=idle]) .legal,body:not([data-s=idle]) #start{display:none}body[data-s=idle] .bar,body[data-s=idle] #status,body[data-s=idle] #timer{display:none}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body data-s="idle">
+<video id="idle" class="v" src="assets/ai-call-waiting.mp4" poster="assets/ai-call-waiting.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+<video id="vid" class="v" src="assets/ai-call-talking.mp4" poster="assets/ai-call-talking.jpg" muted loop playsinline preload="auto" aria-label="Trợ lý AI An Phú Solar"></video>
+<div id="glow"></div><div class="shade t"></div><div class="shade b"></div>
+<header><div class="who"><b>AN PHÚ <i>SOLAR</i></b><span>Trợ lý tư vấn AI · Điện năng lượng mặt trời</span></div><span id="timer">00:00</span></header>
+<div id="cap" aria-live="polite"></div>
+<div id="status" role="status"></div>
+<button id="start" type="button"><i><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5l3 .6a2 2 0 0 1 1.7 2z"/></svg></i>Gọi tư vấn An Phú Solar</button>
+<div class="bar">
+  <button class="btn" id="stop" type="button" title="Dừng AI đang nói" aria-label="Dừng AI đang nói" disabled><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
+  <button class="btn" id="mic" type="button" title="Bật/tắt micro" aria-label="Tắt micro" data-off="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/><path class="slash" d="M3 3l18 18" stroke-width="2.4"/></svg></button>
+  <button class="btn" id="end" type="button" title="Kết thúc cuộc gọi" aria-label="Kết thúc cuộc gọi"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5l3 .6a2 2 0 0 1 1.7 2z" fill="currentColor" stroke="none"/></svg></button>
+</div>
+<p class="legal">Trợ lý trí tuệ nhân tạo của An Phú Electrical &amp; Solar, không phải người thật · báo giá chính xác sau khi khảo sát · khi mic bật, âm thanh được gửi tới Google Gemini để trả lời; không ghi âm, không lưu · Hotline 0988 909 843</p>
+<script>window.CALL_CFG = { mode: 'anphu-live', voice: 'Kore' };</script><script src="expert-call.js?v=9"></script>
+</body></html>

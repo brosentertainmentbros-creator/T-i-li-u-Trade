@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var LIVE = 'https://nghetrader-ai.tinhcaemloan1.workers.dev/live-token';
+  var CFG = window.CALL_CFG || {};
+  var MODE_ID = CFG.mode || 'expert-live';   // trang khác (vd An Phú) đặt window.CALL_CFG = { mode: 'anphu-live' }
   var $ = function (id) { return document.getElementById(id); };
   var WORKLET = "class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.acc=0}" +
     "process(i){var c=i[0]&&i[0][0];if(!c)return true;for(var k=0;k<c.length;k++){this.acc+=1;if(this.acc>=this.r){this.acc-=this.r;var v=Math.max(-1,Math.min(1,c[k]));this.b.push(v<0?v*32768:v*32767)}}" +
@@ -44,6 +46,7 @@
 
   // ---------- Công cụ tính toán (chạy bằng code trên máy) ----------
   function runTool(name, a) {
+    if (!window.HedgeCalc || !$('calc')) return { loi: 'Trang này không có công cụ tính' };
     try {
       if (name === 'quy_doi_don_vi') return { ket_qua: HedgeCalc.convert(a.gia_tri, a.tu, a.sang) };
       var r = a.loai === 'quyen_chon' ? HedgeCalc.option(a) : a.loai === 'collar' ? HedgeCalc.collar(a)
@@ -87,13 +90,13 @@
     if (g.ws) { var old = g.ws; old.onclose = old.onmessage = null; setTimeout(function () { try { old.close(); } catch (x) {} }, 1500); }
     if (g.active) set('connecting', g.tries ? 'Đang nối lại…' : 'Đang kết nối…');
     var tk;
-    try { tk = await (await fetch(LIVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'expert-live' }) })).json(); } catch (e) { tk = null; }
+    try { tk = await (await fetch(LIVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: MODE_ID }) })).json(); } catch (e) { tk = null; }
     if (L !== g || g.gen !== gen) return;
     if (!tk || !tk.token) return retry(g, tk && tk.upstream === 429 ? 'Hệ thống AI đang quá tải' : 'Chưa kết nối được AI');
     var ws = g.ws = new WebSocket(tk.ws + '?access_token=' + encodeURIComponent(tk.token));
     ws.onopen = function () {
       ws.send(JSON.stringify({ setup: { model: 'models/' + tk.model,
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: tk.voice || 'Charon' } } } },
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: tk.voice || CFG.voice || 'Charon' } } } },
         systemInstruction: { parts: [{ text: tk.prompt || '' }] }, tools: tk.tools, realtimeInputConfig: tk.realtimeInputConfig,
         inputAudioTranscription: {}, outputAudioTranscription: {} } }));
     };
@@ -149,7 +152,7 @@
       try { g.inCtx && g.inCtx.close(); } catch (e) {}
     }
     if (out) { out.close().catch(function () {}); out = null; }
-    context = []; $('calc').hidden = true; cap(''); $('timer').textContent = '00:00';
+    context = []; if ($('calc')) $('calc').hidden = true; cap(''); $('timer').textContent = '00:00';
     set('idle');
     setTimeout(prewarm, 1500);
   }
@@ -166,7 +169,7 @@
     set(state);
   };
   $('stop').onclick = function () { if (L) { silence(); L.drop = true; flush(L); set('listening'); } };
-  $('calcClose').onclick = function () { $('calc').hidden = true; };
+  if ($('calcClose')) $('calcClose').onclick = function () { $('calc').hidden = true; };
   window.addEventListener('pagehide', function () { if (L) { var g = L; L = null; g.gen++; try { g.ws && (g.ws.onclose = null, g.ws.close()); } catch (e) {} } });
   set('idle');
   prewarm();
