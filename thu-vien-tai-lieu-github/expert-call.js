@@ -19,7 +19,9 @@
   function set(s, msg) {
     state = s; document.body.dataset.s = s;
     var v = $('vid');
-    if (s === 'speaking') { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+    var w = $('idle'), go = function (x) { var p = x.play(); if (p && p.catch) p.catch(function () {}); };
+    if (s === 'speaking') { try { v.currentTime = 0; } catch (e) {} go(v); } else { v.pause(); }
+    go(w);   // video đứng chờ luôn chạy nền, bị video nói che khi AI trả lời
     $('stop').disabled = s !== 'speaking';
     $('mic').dataset.off = String(!micOn); $('mic').setAttribute('aria-label', micOn ? 'Tắt micro' : 'Bật micro');
     $('status').textContent = msg || ({ connecting: 'Đang kết nối…', listening: micOn ? 'Đang nghe…' : 'Mic đang tắt · bật mic khi muốn hỏi', speaking: 'Đang trả lời · nói chen để ngắt' }[s] || '');

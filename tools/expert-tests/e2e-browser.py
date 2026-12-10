@@ -20,7 +20,7 @@ with sync_playwright() as p:
   c=b.new_page(viewport={'width':1366,'height':768}); c.add_init_script(MOCK); err=[]; c.on('pageerror',lambda e:err.append(str(e)))
   c.goto('http://127.0.0.1:8765/goi-chuyen-gia.html'); c.screenshot(path='/tmp/v-idle.png')
   c.wait_for_timeout(600)
-  res['Màn chờ: chỉ 1 nút gọi, không bảng đồng ý']= c.is_visible('#start') and not c.is_visible('.bar')
+  res['Màn chờ: chỉ 1 nút gọi, video đứng chờ đang chạy']= c.is_visible('#start') and not c.is_visible('.bar') and not c.evaluate("document.getElementById('idle').paused")
   res['Mở trang là kết nối sẵn AI nhưng KHÔNG mở mic, không gửi âm thanh']= c.evaluate('__ws.length')==1 and c.evaluate('__mic')==0 and c.evaluate('__expertDebug.state')=='idle'
   c.click('#start'); c.wait_for_timeout(700)
   st=lambda: c.evaluate('__expertDebug.state')
@@ -36,8 +36,8 @@ with sync_playwright() as p:
   srv({'serverContent':{'outputTranscription':{'text':'Dạ, nếu vàng giảm '},'modelTurn':{'parts':[{'inlineData':{'mimeType':'audio/pcm;rate=24000','data':aud}}]}}}); c.wait_for_timeout(120)
   res['AI nói → video chạy + viền sáng']= st()=='speaking' and c.evaluate("!document.getElementById('vid').paused")
   c.screenshot(path='/tmp/v-speaking.png')
-  srv({'serverContent':{'interrupted':True}}); c.wait_for_timeout(80)
-  res['Nói chen → AI dừng ngay, video đứng']= st()=='listening' and c.evaluate("document.getElementById('vid').paused")
+  srv({'serverContent':{'interrupted':True}}); c.wait_for_timeout(600)
+  res['Nói chen → AI dừng ngay, về video đứng chờ (vẫn chuyển động)']= st()=='listening' and c.evaluate("document.getElementById('vid').paused && !document.getElementById('idle').paused && getComputedStyle(document.getElementById('vid')).opacity<0.5")
   c.click('#mic'); c.wait_for_timeout(50); n=c.evaluate('__mic'); c.wait_for_timeout(800)
   res['Tắt mic → ngừng gửi âm thanh, báo hết luồng, nút có gạch']= c.evaluate('__mic')==n and c.evaluate("__ws[__ws.length-1].sent.some(x=>x.realtimeInput&&x.realtimeInput.audioStreamEnd)") and c.get_attribute('#mic','data-off')=='true'
   c.screenshot(path='/tmp/v-micoff.png')

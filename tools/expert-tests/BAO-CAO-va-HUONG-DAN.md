@@ -12,7 +12,7 @@
 | Bộ | Kết quả |
 |---|---|
 | `hedge-calc.test.js` – mọi ví dụ số trong tài liệu | 28/28 |
-| `e2e-browser.py` – trình duyệt thật, AI giả lập | 19/19 |
+| `e2e-browser.py` – trình duyệt thật, AI giả lập | 19/19 (gồm video đứng chờ / video nói) |
 | So sánh token 2 cuộc gọi cũ | giống hệt |
 | Gemini thật: kết nối, không tự chào, trả lời câu hỏi, gọi công cụ đúng số | đạt |
 
