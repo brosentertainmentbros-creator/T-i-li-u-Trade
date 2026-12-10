@@ -13,20 +13,24 @@
 
   // ---------- Giao diện ----------
   var LABEL = { idle: 'Chưa bắt đầu', standby: 'Đang lắng nghe · chờ anh Tâm hoặc khách mời', waiting: 'Đã nghe gọi tên · đang chờ nói hết câu hỏi…', thinking: 'Đang chuẩn bị câu trả lời…', speaking: 'TradePro AI đang trả lời' };
+  var MODE = 'call';                 // 'call' = gọi video (mặc định) · 'panel' = tọa đàm (chỉ trả lời khi được gọi tên)
+  var C = { state: 'idle' };         // trạng thái chế độ gọi video
   function ui(msg) {
-    var s = F.state; document.body.dataset.state = s;
+    var s = MODE === 'call' ? C.state : F.state; document.body.dataset.state = s; document.body.dataset.mode = MODE;
+    if (MODE === 'call' && !msg) msg = { idle: 'Chưa bắt đầu', standby: 'Đang nghe · cứ hỏi trực tiếp, em trả lời ngay', thinking: 'Đang kết nối…', speaking: 'TradePro AI đang trả lời · nói chen để ngắt' }[s];
     $('status').textContent = msg || LABEL[s];
     var on = s !== 'idle';
     $('start').hidden = on; $('end').hidden = !on;
     $('invite').disabled = !on || s === 'thinking' || s === 'speaking';
-    $('stop').disabled = !(s === 'thinking' || s === 'speaking' || s === 'waiting');
+    $('stop').disabled = !(s === 'thinking' || s === 'speaking' || s === 'waiting'); $('invite').hidden = MODE === 'call';
     $('mic').disabled = !on;
     $('mic').dataset.muted = String(muted);
-    $('micState').textContent = !on ? 'Mic tắt' : muted ? 'Mic đang tắt' : rec ? 'Mic đang nghe (không ghi âm)' : 'Mic đang mở…';
+    var hearing = MODE === 'call' ? !!(L && L.live) : !!rec;
+    $('micState').textContent = !on ? 'Mic tắt' : muted ? 'Mic đang tắt' : hearing ? 'Mic đang nghe (không ghi âm)' : 'Mic đang mở…';
     var v = $('avatarVid'), tag = $('stageTag');
     if (v) { if (s === 'speaking') { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { v.pause(); try { v.currentTime = 0; } catch (x) {} } }
     if (tag) tag.textContent = s === 'speaking' ? '● ĐANG TRẢ LỜI' : s === 'thinking' ? '● ĐANG SUY NGHĨ' : s === 'waiting' ? '● ĐANG NGHE CÂU HỎI' : on ? '● ĐANG LẮNG NGHE' : '● SẴN SÀNG';
-    $('conn').textContent = !on ? 'Ngoại tuyến' : s === 'thinking' || s === 'speaking' ? 'Đang kết nối AI' : 'Sẵn sàng';
+    $('conn').textContent = !on ? 'Ngoại tuyến' : MODE === 'call' ? (L && L.live ? '● Đã kết nối' : 'Đang kết nối…') : s === 'thinking' || s === 'speaking' ? 'Đang kết nối AI' : 'Sẵn sàng';
   }
   function caption(who, text) {
     var box = $('captions'), p = document.createElement('p');
@@ -172,39 +176,154 @@
     $('calc').hidden = false;
   }
 
+  // ---------- CHẾ ĐỘ GỌI VIDEO: mic trực tiếp vào Gemini Live, nói chen là AI dừng ----------
+  var WORKLET = "class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.acc=0}" +
+    "process(i){var c=i[0]&&i[0][0];if(!c)return true;for(var k=0;k<c.length;k++){this.acc+=1;if(this.acc>=this.r){this.acc-=this.r;var v=Math.max(-1,Math.min(1,c[k]));this.b.push(v<0?v*32768:v*32767)}}" +
+    "if(this.b.length>=640){this.port.postMessage(new Int16Array(this.b).buffer,[]);this.b=[]}return true}}registerProcessor('tp-mic',P);";
+  function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
+  var L = null;                      // phiên gọi video hiện tại { ws, gen, stream, inCtx, node, src, user, bot, cap, drop, tries }
+  function setC(st, msg) { C.state = st; ui(msg); }
+  async function callStart() {
+    var g = L = { gen: 1, user: '', bot: '', tries: 0 };
+    try { g.inCtx = new AudioContext(); g.inCtx.resume(); } catch (e) {}     // tạo ngay trong lúc bấm nút (iPhone/Chrome yêu cầu)
+    setC('thinking', 'Đang mở micro…');
+    try { g.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+    catch (e) { if (L === g) { L = null; setC('idle', 'Chưa được phép dùng micro · bấm biểu tượng ổ khóa trên thanh địa chỉ → cho phép Micro rồi gọi lại'); } return; }
+    if (L !== g) { g.stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    try {
+      if (!g.inCtx) g.inCtx = new AudioContext();
+      await g.inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+      g.src = g.inCtx.createMediaStreamSource(g.stream); g.node = new AudioWorkletNode(g.inCtx, 'tp-mic');
+      g.node.port.onmessage = function (e) { if (L === g && !muted && g.ws && g.ws.readyState === 1 && g.live) g.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
+      g.src.connect(g.node);
+    } catch (e) { callStop(); ui('Trình duyệt này chưa thu âm được · dùng Chrome bản mới'); return; }
+    callConnect(g);
+  }
+  async function callConnect(g) {
+    if (L !== g) return;
+    var gen = ++g.gen; g.live = false;
+    setC(g.tries ? 'thinking' : 'thinking', g.tries ? 'Đang nối lại…' : 'Đang kết nối TradePro AI…');
+    var tk;
+    try { tk = await (await fetch(LIVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'expert-live' }) })).json(); } catch (e) { tk = null; }
+    if (L !== g || g.gen !== gen) return;
+    if (!tk || !tk.token) return callRetry(g, tk && tk.upstream === 429 ? 'Hệ thống AI đang quá tải' : 'Chưa kết nối được AI');
+    var ws = g.ws = new WebSocket(tk.ws + '?access_token=' + encodeURIComponent(tk.token));
+    ws.onopen = function () {
+      ws.send(JSON.stringify({ setup: { model: 'models/' + tk.model,
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: tk.voice || 'Charon' } } } },
+        systemInstruction: { parts: [{ text: tk.prompt || '' }] }, tools: tk.tools, inputAudioTranscription: {}, outputAudioTranscription: {} } }));
+    };
+    ws.onmessage = async function (ev) {
+      if (L !== g || g.gen !== gen) return;
+      var txt = typeof ev.data === 'string' ? ev.data : await ev.data.text();
+      if (L !== g || g.gen !== gen) return;
+      var m; try { m = JSON.parse(txt); } catch (x) { return; }
+      if (m.setupComplete) {
+        g.live = true; g.tries = 0;
+        if (context.length) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[Ngữ cảnh trước đó – chỉ ghi nhớ, không trả lời]\n' + context.slice(-30).join('\n') }] }], turnComplete: false } }));
+        setC('standby'); return;
+      }
+      if (m.goAway) { callConnect(g); return; }                       // phiên sắp hết hạn → nối phiên mới, không phát lại gì
+      if (m.toolCall) {
+        var res = (m.toolCall.functionCalls || []).map(function (fc) { return { id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args || {}) } }; });
+        ws.send(JSON.stringify({ toolResponse: { functionResponses: res } })); return;
+      }
+      var sc = m.serverContent; if (!sc) return;
+      if (sc.interrupted) { silence(); g.drop = false; flushCall(g); setC('standby'); }
+      if (sc.inputTranscription && sc.inputTranscription.text) { if (g.bot) flushCall(g); g.user += sc.inputTranscription.text; }
+      if (sc.outputTranscription && sc.outputTranscription.text) {
+        if (g.user) flushCall(g);
+        if (!g.drop) { g.bot += sc.outputTranscription.text; if (!g.cap) g.cap = caption('ai', ''); g.cap.textContent = 'TradePro AI: ' + g.bot; }
+      }
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function (pt) {
+        if (pt.inlineData && /audio/.test(pt.inlineData.mimeType || '') && !g.drop) {
+          playCall(pt.inlineData.data, +(String(pt.inlineData.mimeType).match(/rate=(\d+)/) || [0, 24000])[1], g);
+          if (C.state !== 'speaking') setC('speaking');
+        }
+      });
+      if (sc.turnComplete) { g.drop = false; flushCall(g); if (!sources.length) setC('standby'); }
+    };
+    ws.onclose = function () { if (L === g && g.gen === gen) callRetry(g, 'Mất kết nối'); };
+    ws.onerror = function () {};
+  }
+  function callRetry(g, why) {
+    if (L !== g) return; silence(); g.live = false;
+    if (++g.tries > 3) { callStop(); ui(why + ' · bấm Bắt đầu cuộc gọi để gọi lại'); return; }
+    setC('thinking', why + ' · đang nối lại…'); setTimeout(function () { callConnect(g); }, 1200 * g.tries);
+  }
+  function playCall(b, rate, g) {
+    play(b, rate);
+    var src = sources[sources.length - 1]; if (!src) return;
+    src.onended = function () { sources = sources.filter(function (x) { return x !== src; }); if (!sources.length && L === g && C.state === 'speaking') setC('standby'); };
+  }
+  function flushCall(g) {
+    if (g.user.trim()) { var u = g.user.trim(); remember('Người nói: ' + u); caption('hu', u); }
+    if (g.bot.trim()) remember('TradePro AI: ' + g.bot.trim());
+    g.user = ''; g.bot = ''; g.cap = null;
+  }
+  function callStop() {
+    var g = L; L = null; if (!g) return;
+    g.gen++; silence();
+    try { g.ws && (g.ws.onclose = null, g.ws.close()); } catch (e) {}
+    try { g.node && g.node.disconnect(); g.src && g.src.disconnect(); } catch (e) {}
+    try { g.stream && g.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { g.inCtx && g.inCtx.close(); } catch (e) {}
+    C.state = 'idle';
+  }
+
   // ---------- Nút ----------
   function tick() { var s = Math.floor((Date.now() - startedAt) / 1000); $('timer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-  $('start').onclick = function () { $('consentBox').hidden = false; };
-  $('consentNo').onclick = function () { $('consentBox').hidden = true; };
-  $('consentYes').onclick = function () {
-    if (!$('consentCheck').checked) { $('consentCheck').focus(); return; }
-    $('consentBox').hidden = true;
+  var running = false;
+  function begin() {
+    if (running) return; running = true;
     try { out = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); } catch (e) { out = new (window.AudioContext || window.webkitAudioContext)(); }
     out.resume();
-    F.setVoiceMode($('voiceMode').checked); F.start(); muted = false; context = []; pending = [];
+    muted = false; context = []; pending = [];
     startedAt = Date.now(); tick(); timer = setInterval(tick, 1000);
+    startMode();
+  }
+  function startMode() {
+    if (MODE === 'call') { callStart(); return; }
+    F.setVoiceMode(true); F.start();
     poll = setInterval(function () { if (F.questionReady()) ask(F.question); }, 200);
-    if (!SR) { $('askRow').hidden = false; } if (!SR) ui('Trình duyệt này không nhận giọng nói · dùng ô gõ câu hỏi + nút Mời AI (nên dùng Chrome)'); else listen();
+    if (!SR) { $('askRow').hidden = false; ui('Trình duyệt này không nhận giọng nói · gõ câu hỏi + nút Mời AI (nên dùng Chrome)'); } else listen();
     ui();
-  };
+  }
+  function stopMode() {
+    if (MODE === 'call') callStop();
+    else { stopAI(); F.end(); stopListen(); clearInterval(poll); }
+  }
+  $('start').onclick = begin;
   $('invite').onclick = function () {
     if (out) out.resume();
     var typed = $('typed').value.trim(); $('typed').value = '';
     ask(typed || F.question || pending.join(' '));
   };
   $('typed').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('invite').click(); } };
-  $('stop').onclick = function () { stopAI(); };
-  $('mic').onclick = function () { muted = !muted; if (muted) { stopListen(); if (F.state === 'waiting') F.cancel(); } else listen(); ui(); };
-  $('voiceMode').onchange = function () { F.setVoiceMode(this.checked); ui(); };
+  $('stop').onclick = function () {
+    if (MODE === 'call') { if (L) { silence(); L.drop = true; flushCall(L); setC('standby', 'Đã dừng · cứ hỏi tiếp khi cần'); } }
+    else stopAI();
+  };
+  $('mic').onclick = function () {
+    muted = !muted;
+    if (MODE === 'panel') { if (muted) { stopListen(); if (F.state === 'waiting') F.cancel(); } else listen(); }
+    ui(muted ? 'Micro đã tắt' : null);
+  };
+  $('panelMode').onchange = function () {
+    var next = this.checked ? 'panel' : 'call';
+    if (next === MODE) return;
+    if (running) { stopMode(); MODE = next; startMode(); } else { MODE = next; ui(); }
+  };
   $('calcClose').onclick = function () { $('calc').hidden = true; };
   function end() {
-    stopAI(); F.end(); stopListen(); clearInterval(timer); clearInterval(poll);
+    if (!running) return; running = false;
+    stopMode(); clearInterval(timer);
     if (out) { out.close().catch(function () {}); out = null; }
     context = []; pending = []; $('captions').replaceChildren(); $('calc').hidden = true; $('timer').textContent = '00:00';
-    ui('Đã kết thúc · micro và kết nối đã được giải phóng');
+    C.state = 'idle'; ui('Đã kết thúc · micro và kết nối đã được giải phóng');
   }
   $('end').onclick = end;
-  window.addEventListener('pagehide', function () { if (F.state !== 'idle') end(); });
+  window.addEventListener('pagehide', end);
   ui();
-  window.__expertDebug = { F: F, ask: ask, runTool: runTool };
+  window.__expertDebug = { F: F, ask: ask, runTool: runTool, get mode() { return MODE; }, get C() { return C; }, get L() { return L; } };
 })();

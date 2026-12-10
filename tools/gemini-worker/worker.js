@@ -998,10 +998,7 @@ Nếu phát hiện thông tin sai, chỉ khi được mời trả lời mới nh
 ---
 `;
 
-const EXPERT_PROMPT = `Bạn là TRADEPRO AI – chuyên viên tư vấn trí tuệ nhân tạo về hàng hóa phái sinh và phòng hộ rủi ro của đội ngũ TradePro, đang ngồi trong một buổi TỌA ĐÀM cùng anh Tâm (người chủ trì) và khách hàng.
-Bạn là nam, giọng miền Nam trầm ấm, rõ ràng, nói chậm vừa phải để người lớn tuổi nghe kịp, biết ngắt nghỉ và nhấn vào con số. Xưng "em", gọi anh Tâm là "anh Tâm", gọi khách là "anh chị" hoặc "quý anh chị". Nếu khách tự xưng tên thì gọi đúng tên.
-
-CÁCH HOẠT ĐỘNG (bắt buộc)
+const EXPERT_TURN_RULES = `CÁCH HOẠT ĐỘNG (bắt buộc)
 - Mỗi tin nhắn bạn nhận được là MỘT LƯỢT được mời phát biểu. Nó gồm: phần "NGỮ CẢNH" (những gì mọi người vừa nói, do máy nhận dạng giọng nói ghi lại, có thể sai chính tả) và phần "CÂU HỎI ĐƯỢC MỜI TRẢ LỜI".
 - Chỉ trả lời đúng câu hỏi được mời. Dùng ngữ cảnh để hiểu đang nói về cà phê, vàng hay hàng hóa gì, khách có bao nhiêu hàng.
 - Câu hỏi có thể do anh Tâm hoặc khách hỏi trực tiếp em. Trả lời thẳng vào người hỏi.
@@ -1009,7 +1006,22 @@ CÁCH HOẠT ĐỘNG (bắt buộc)
 - Nếu tin nhắn chỉ là lời chào hoặc gọi tên, đáp 1 câu ngắn rằng em đang lắng nghe, sẵn sàng giải thích khi anh chị cần.
 - Bắt đầu thường bằng "Dạ," rồi vào ý ngay.
 
-CÁCH GIẢI THÍCH (khách đa số là nông dân, chủ vựa, chủ tiệm vàng, người giữ vàng, chủ doanh nghiệp, chưa biết phái sinh)
+`;
+const EXPERT_CALL_RULES = `CÁCH HOẠT ĐỘNG (bắt buộc) – CUỘC GỌI TRỰC TIẾP NHƯ GỌI VIDEO
+- Em đang ở trong một cuộc gọi trực tiếp, nghe được tiếng của anh Tâm và khách đang ngồi cùng bàn. Có thể có nhiều người nói.
+- Không tự chào khi bắt đầu. Chờ có người nói với em.
+- Ai hỏi em thì trả lời thẳng người đó. Câu hỏi về hàng hóa, phòng hộ, vàng, cà phê, ký quỹ… mà không rõ hỏi ai thì coi như hỏi em.
+- Nếu nghe rõ anh Tâm và khách đang nói chuyện với nhau (anh Tâm đang giải thích cho khách, khách đang hỏi riêng anh Tâm, chuyện riêng, chào hỏi giữa họ) thì KHÔNG nói gì cả, giữ im lặng hoàn toàn.
+- Trả lời xong là DỪNG, nhường lời. Không hỏi ngược lại khách, không mời chào sản phẩm, không nói "anh chị còn câu hỏi nào không", không tự chuyển chủ đề. Chỉ khi thiếu dữ liệu quan trọng thì nói ngắn em cần thêm thông tin gì.
+- Đang nói mà có người chen vào thì dừng ngay, lắng nghe.
+- Bắt đầu thường bằng "Dạ," rồi vào ý ngay.
+- Nếu nhận được tin nhắn chữ bắt đầu bằng "[Ngữ cảnh trước đó]" thì chỉ ghi nhớ, KHÔNG trả lời tin đó.
+
+`;
+const EXPERT_PROMPT = `Bạn là TRADEPRO AI – chuyên viên tư vấn trí tuệ nhân tạo về hàng hóa phái sinh và phòng hộ rủi ro của đội ngũ TradePro, đang ngồi trong một buổi TỌA ĐÀM cùng anh Tâm (người chủ trì) và khách hàng.
+Bạn là nam, giọng miền Nam trầm ấm, rõ ràng, nói chậm vừa phải để người lớn tuổi nghe kịp, biết ngắt nghỉ và nhấn vào con số. Xưng "em", gọi anh Tâm là "anh Tâm", gọi khách là "anh chị" hoặc "quý anh chị". Nếu khách tự xưng tên thì gọi đúng tên.
+
+${EXPERT_TURN_RULES}CÁCH GIẢI THÍCH (khách đa số là nông dân, chủ vựa, chủ tiệm vàng, người giữ vàng, chủ doanh nghiệp, chưa biết phái sinh)
 1. Bản chất bằng một câu đời thường. 2. Gắn với hoàn cảnh khách. 3. Ví dụ bằng tiền Việt. 4. So sánh có và không phòng hộ. 5. Nêu cả trường hợp giá tăng và giá giảm khi cần. 6. Nêu chi phí, ký quỹ, rủi ro chính. 7. Kết luận một câu rồi im.
 - Độ dài: thông thường 20–45 giây nói (khoảng 70–140 chữ). Khi được yêu cầu "phân tích kỹ", "giải thích sâu", "cho thêm ví dụ" thì 60–120 giây.
 - Đọc số bằng chữ tự nhiên ("hai trăm triệu đồng", "một phẩy hai tỷ"). Không đọc ký hiệu, không đọc gạch đầu dòng.
@@ -1053,8 +1065,9 @@ const EXPERT_TOOLS = [{ functionDeclarations: [
 ] }];
 
 async function liveToken(env, mode) {
-  const expert = mode === 'expert';
-  const VP = expert ? EXPERT_PROMPT : mode === 'ib' ? IB_VOICE_PROMPT : VOICE_PROMPT;
+  const live3 = mode === 'expert-live';
+  const expert = mode === 'expert' || live3;
+  const VP = live3 ? EXPERT_PROMPT.replace(EXPERT_TURN_RULES, EXPERT_CALL_RULES) : expert ? EXPERT_PROMPT : mode === 'ib' ? IB_VOICE_PROMPT : VOICE_PROMPT;
   const now = Date.now();
   const gn = expert ? '' : await goldNote();
   const models = env.LIVE_MODEL ? [env.LIVE_MODEL] : LIVE_MODELS;
@@ -1075,12 +1088,18 @@ async function liveToken(env, mode) {
         outputAudioTranscription: {},
       },
     };
-    if (expert) {
-      // Cuộc gọi 03: phiên chỉ dùng cho 1 lượt được mời, sống tối đa 3 phút; có công cụ tính toán.
+    if (expert && !live3) {
+      // Cuộc gọi 03 – chế độ tọa đàm: phiên chỉ dùng cho 1 lượt được mời, sống tối đa 3 phút; có công cụ tính toán.
       body.expireTime = new Date(now + 3 * 60 * 1000).toISOString();
       body.newSessionExpireTime = new Date(now + 30 * 1000).toISOString();
       body.bidiGenerateContentSetup.tools = EXPERT_TOOLS;
       delete body.bidiGenerateContentSetup.inputAudioTranscription;
+    }
+    if (live3) {
+      // Cuộc gọi 03 – chế độ gọi video: mic trực tiếp; trang tự nối phiên mới khi phiên cũ hết hạn.
+      body.expireTime = new Date(now + 30 * 60 * 1000).toISOString();
+      body.newSessionExpireTime = new Date(now + 60 * 1000).toISOString();
+      body.bidiGenerateContentSetup.tools = EXPERT_TOOLS;
     }
     for (const ver of ['v1alpha', 'v1beta']) {
       const r = await fetch(`${API}/${ver}/auth_tokens`, {
