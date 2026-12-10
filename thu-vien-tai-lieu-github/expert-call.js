@@ -29,6 +29,7 @@
 
   // ---------- Âm thanh ra ----------
   function play(data, rate) {
+    if (!out) return;
     var bin = atob(data), n = bin.length >> 1, f = new Float32Array(n);
     for (var i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); f[i] = (v >= 32768 ? v - 65536 : v) / 32768; }
     var buf = out.createBuffer(1, n, rate || 24000); buf.copyToChannel(f, 0);
@@ -54,9 +55,12 @@
   }
 
   // ---------- Cuộc gọi ----------
+  // Kết nối sẵn phiên AI khi mở trang (chưa bật mic, chưa gửi âm thanh) → bấm gọi là nói được ngay
+  function prewarm() { if (L || document.hidden) return; var g = L = { gen: 0, user: '', bot: '', tries: 0, live: false, active: false }; connect(g); }
   async function start() {
-    if (L) return;
-    var g = L = { gen: 0, user: '', bot: '', tries: 0, live: false };
+    if (L && L.active) return;
+    var g = L && !L.failed ? L : (L = { gen: 0, user: '', bot: '', tries: 0, live: false });
+    g.active = true; g.bornAt = g.bornAt || Date.now();
     try { out = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); } catch (e) { out = new (window.AudioContext || window.webkitAudioContext)(); }
     out.resume();
     try { g.inCtx = new AudioContext(); g.inCtx.resume(); } catch (e) {}
@@ -72,14 +76,14 @@
       g.node.port.onmessage = function (e) { if (L === g && micOn && g.live && g.ws && g.ws.readyState === 1) g.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
       g.src.connect(g.node);
     } catch (e) { end(); cap('Trình duyệt này chưa thu âm được · dùng Chrome bản mới'); return; }
-    connect(g);
+    if (g.live && g.ws && g.ws.readyState === 1) set('listening'); else if (!g.ws || g.ws.readyState > 1) connect(g); else set('connecting');
   }
 
   async function connect(g) {
     if (L !== g) return;
     var gen = ++g.gen; g.live = false;
     if (g.ws) { var old = g.ws; old.onclose = old.onmessage = null; setTimeout(function () { try { old.close(); } catch (x) {} }, 1500); }
-    set('connecting', g.tries ? 'Đang nối lại…' : 'Đang kết nối…');
+    if (g.active) set('connecting', g.tries ? 'Đang nối lại…' : 'Đang kết nối…');
     var tk;
     try { tk = await (await fetch(LIVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'expert-live' }) })).json(); } catch (e) { tk = null; }
     if (L !== g || g.gen !== gen) return;
@@ -99,14 +103,14 @@
       if (m.setupComplete) {
         g.live = true; g.tries = 0;
         if (context.length) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[Ngữ cảnh trước đó – chỉ ghi nhớ, không trả lời]\n' + context.slice(-30).join('\n') }] }], turnComplete: false } }));
-        set('listening'); return;
+        if (g.active) set('listening'); return;
       }
       if (m.goAway) { connect(g); return; }
-      if (m.toolCall) {
+      if (m.toolCall && g.active) {
         ws.send(JSON.stringify({ toolResponse: { functionResponses: (m.toolCall.functionCalls || []).map(function (fc) { return { id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args || {}) } }; }) } }));
         return;
       }
-      var sc = m.serverContent; if (!sc) return;
+      var sc = m.serverContent; if (!sc || !g.active) return;
       if (sc.interrupted) { silence(); g.drop = false; flush(g); set('listening'); }
       if (sc.inputTranscription && sc.inputTranscription.text) { if (g.bot) flush(g); g.user += sc.inputTranscription.text; cap(g.user.trim()); }
       if (sc.outputTranscription && sc.outputTranscription.text && !g.drop) { if (g.user) flush(g); g.bot += sc.outputTranscription.text; cap(g.bot.trim()); }
@@ -123,6 +127,7 @@
   }
   function retry(g, why) {
     if (L !== g) return; silence(); g.live = false;
+    if (!g.active) { if (++g.tries > 3) { g.failed = true; L = null; } else setTimeout(function () { connect(g); }, 2000 * g.tries); return; }
     if (++g.tries > 3) { end(); cap(why + ' · bấm gọi lại'); return; }
     set('connecting', why + ' · đang nối lại…'); setTimeout(function () { connect(g); }, 1200 * g.tries);
   }
@@ -144,6 +149,7 @@
     if (out) { out.close().catch(function () {}); out = null; }
     context = []; $('calc').hidden = true; cap(''); $('timer').textContent = '00:00';
     set('idle');
+    setTimeout(prewarm, 1500);
   }
 
   // ---------- Nút ----------
@@ -159,7 +165,9 @@
   };
   $('stop').onclick = function () { if (L) { silence(); L.drop = true; flush(L); set('listening'); } };
   $('calcClose').onclick = function () { $('calc').hidden = true; };
-  window.addEventListener('pagehide', function () { if (L) end(); });
+  window.addEventListener('pagehide', function () { if (L) { var g = L; L = null; g.gen++; try { g.ws && (g.ws.onclose = null, g.ws.close()); } catch (e) {} } });
   set('idle');
+  prewarm();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) prewarm(); });
   window.__expertDebug = { get state() { return state; }, get L() { return L; }, get micOn() { return micOn; }, runTool: runTool };
 })();

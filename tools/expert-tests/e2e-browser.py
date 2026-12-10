@@ -19,9 +19,13 @@ with sync_playwright() as p:
   b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
   c=b.new_page(viewport={'width':1366,'height':768}); c.add_init_script(MOCK); err=[]; c.on('pageerror',lambda e:err.append(str(e)))
   c.goto('http://127.0.0.1:8765/goi-chuyen-gia.html'); c.screenshot(path='/tmp/v-idle.png')
+  c.wait_for_timeout(600)
   res['Màn chờ: chỉ 1 nút gọi, không bảng đồng ý']= c.is_visible('#start') and not c.is_visible('.bar')
-  c.click('#start'); c.wait_for_timeout(1500)
+  res['Mở trang là kết nối sẵn AI nhưng KHÔNG mở mic, không gửi âm thanh']= c.evaluate('__ws.length')==1 and c.evaluate('__mic')==0 and c.evaluate('__expertDebug.state')=='idle'
+  c.click('#start'); c.wait_for_timeout(700)
   st=lambda: c.evaluate('__expertDebug.state')
+  res['Bấm gọi dùng luôn phiên đã kết nối sẵn (không chờ kết nối lại)']= c.evaluate('__ws.length')==1 and st()=='listening'
+  c.wait_for_timeout(800)
   res['1 bấm là vào gọi, đang nghe']= st()=='listening' and c.evaluate('__lastMode')=='expert-live'
   res['setup có nghe lời nói, công cụ, cấu hình trả lời nhanh']= c.evaluate("!!__ws[0].setup.inputAudioTranscription && !!__ws[0].setup.tools && !!__ws[0].setup.realtimeInputConfig")
   res['Mic bật → âm thanh gửi lên AI']= c.evaluate('__mic')>3
@@ -55,6 +59,8 @@ with sync_playwright() as p:
   res['Rớt mạng → tự nối lại']= c.evaluate('__ws.length')==k+2 and st()=='listening'
   c.click('#end'); c.wait_for_timeout(300)
   res['Kết thúc → tắt mic, đóng kết nối, về màn chờ']= st()=='idle' and c.evaluate('__expertDebug.L')==None and c.is_visible('#start')
+  c.wait_for_timeout(1800); n2=c.evaluate('__mic'); c.wait_for_timeout(600)
+  res['Sau khi kết thúc: kết nối sẵn cho lần gọi sau, mic vẫn tắt']= c.evaluate('__expertDebug.L')!=None and c.evaluate('__mic')==n2
   res['Không lỗi JS']= not err
   m=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); m.add_init_script(MOCK)
   m.goto('http://127.0.0.1:8765/goi-chuyen-gia.html'); m.click('#start'); m.wait_for_timeout(900)
