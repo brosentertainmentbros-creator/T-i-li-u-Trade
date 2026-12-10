@@ -8,13 +8,13 @@
 main{max-width:760px;margin:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}header a{color:inherit}header b{letter-spacing:2px;color:var(--ti2)}
 .card{margin-top:14px;text-align:center;padding:22px 16px 18px;border-radius:24px;background:linear-gradient(180deg,#1d1f23,#16171a);border:1px solid var(--line);box-shadow:0 18px 50px #0007}
-.avatar{position:relative;width:clamp(150px,38vw,210px);aspect-ratio:1;margin:4px auto 0;border-radius:50%;padding:5px;background:conic-gradient(from 210deg,var(--ti2),var(--ti1),#5d636b,var(--ti1),var(--ti2))}
-.avatar>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#3a3d43,#111214);display:grid;place-items:center}
-.avatar img{width:100%;height:100%;object-fit:cover}.avatar .mono{font:800 clamp(38px,10vw,56px)/1 system-ui;letter-spacing:2px;background:linear-gradient(135deg,var(--ti1),var(--ti2));-webkit-background-clip:text;color:transparent}
-.avatar .mono i{font-style:normal;color:var(--red);-webkit-text-fill-color:var(--red)}
-body[data-state=speaking] .avatar{animation:pulse 1.3s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #d71f2655}50%{box-shadow:0 0 0 14px #d71f2600}}
-.dot{position:absolute;right:9%;bottom:9%;width:18px;height:18px;border-radius:50%;border:3px solid #16171a;background:#555}
-body[data-state=standby] .dot,body[data-state=waiting] .dot{background:#22c55e}body[data-state=thinking] .dot{background:#eab308}body[data-state=speaking] .dot{background:var(--red2)}
+.stage{position:relative;width:min(100%,560px);aspect-ratio:16/9;margin:2px auto 0;border-radius:22px;padding:3px;background:linear-gradient(135deg,var(--ti2),var(--ti1),#5d636b,var(--ti1));transition:box-shadow .35s,background .35s}
+.stage video{display:block;width:100%;height:100%;object-fit:cover;border-radius:19px;background:#111;filter:brightness(.72) saturate(.8);transition:filter .35s}
+.stage .tag{position:absolute;left:14px;bottom:12px;padding:5px 11px;border-radius:99px;background:#0d0e10cc;font-size:11px;font-weight:800;letter-spacing:1px;color:#a7f3d0}
+body[data-state=idle] .stage .tag{color:#9aa0a8}body[data-state=thinking] .stage .tag{color:#facc15}
+body[data-state=speaking] .stage{background:linear-gradient(135deg,var(--red2),#ffd2d3,var(--red),#ffd2d3);animation:glow 1.2s ease-in-out infinite}
+body[data-state=speaking] .stage video{filter:none}body[data-state=speaking] .stage .tag{background:var(--red);color:#fff}
+@keyframes glow{0%,100%{box-shadow:0 0 14px 2px #ff4a4f66}50%{box-shadow:0 0 42px 12px #ff4a4fb0}}
 h1{margin:14px 0 0;font-size:clamp(24px,6vw,32px);letter-spacing:3px}h1 span{color:var(--red)}.sub{color:var(--mut);font-size:14px}
 .meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px}.pill{padding:4px 10px;border-radius:99px;background:#24262b;border:1px solid var(--line);color:#c9cdd2}
 #timer{font-variant-numeric:tabular-nums}
@@ -46,7 +46,7 @@ button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transfor
 </style></head><body data-state="idle"><main>
 <header><a href="index.html">← Nghề Trader</a><b>CUỘC GỌI 03 · TỌA ĐÀM</b></header>
 <section class="card">
-  <div class="avatar"><div><img id="avatarImg" src="assets/tradepro-ai-avatar.webp" alt="TradePro AI" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',innerHTML:'T<i>P</i>'}))"></div><span class="dot"></span></div>
+  <div class="stage"><video id="avatarVid" src="assets/tradepro-ai-talking.mp4" poster="assets/tradepro-ai-poster.jpg" muted loop playsinline preload="auto" aria-label="TradePro AI"></video><span class="tag" id="stageTag">● ĐANG LẮNG NGHE</span></div>
   <h1>TRADE<span>PRO</span> AI</h1>
   <div class="sub">Chuyên gia hàng hóa & phòng hộ rủi ro · trợ lý trí tuệ nhân tạo</div>
   <div class="meta"><span class="pill" id="conn">Ngoại tuyến</span><span class="pill" id="timer">00:00</span><span class="pill" id="micState">Mic tắt</span></div>
@@ -76,5 +76,5 @@ button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transfor
 <p>Không ghi âm, không lưu lời nói. Khi được mời, câu hỏi và đoạn ngữ cảnh gần nhất được gửi tới dịch vụ AI để trả lời.</p>
 <label><input type="checkbox" id="consentCheck"> Anh Tâm và những người tham gia đã đồng ý bật micro.</label>
 <div class="row"><button id="consentNo" type="button">Hủy</button><button id="consentYes" type="button">Đồng ý & bắt đầu</button></div></div></div>
-<script src="hedge-calc.js?v=1"></script><script src="expert-floor.js?v=1"></script><script src="expert-call.js?v=1"></script>
+<script src="hedge-calc.js?v=1"></script><script src="expert-floor.js?v=1"></script><script src="expert-call.js?v=2"></script>
 </body></html>

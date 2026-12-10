@@ -23,6 +23,9 @@
     $('mic').disabled = !on;
     $('mic').dataset.muted = String(muted);
     $('micState').textContent = !on ? 'Mic tắt' : muted ? 'Mic đang tắt' : rec ? 'Mic đang nghe (không ghi âm)' : 'Mic đang mở…';
+    var v = $('avatarVid'), tag = $('stageTag');
+    if (v) { if (s === 'speaking') { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { v.pause(); try { v.currentTime = 0; } catch (x) {} } }
+    if (tag) tag.textContent = s === 'speaking' ? '● ĐANG TRẢ LỜI' : s === 'thinking' ? '● ĐANG SUY NGHĨ' : s === 'waiting' ? '● ĐANG NGHE CÂU HỎI' : on ? '● ĐANG LẮNG NGHE' : '● SẴN SÀNG';
     $('conn').textContent = !on ? 'Ngoại tuyến' : s === 'thinking' || s === 'speaking' ? 'Đang kết nối AI' : 'Sẵn sàng';
   }
   function caption(who, text) {
@@ -116,6 +119,7 @@
         }
         if (m.toolCall) {
           if (!F.canGenerate(turn)) return;
+          c.tools = (c.tools || 0) + 1;
           var res = (m.toolCall.functionCalls || []).map(function (fc) { return { id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args || {}) } }; });
           ws.send(JSON.stringify({ toolResponse: { functionResponses: res } })); return;
         }
@@ -131,6 +135,12 @@
             if (F.state !== 'speaking') { F.audioStarted(turn); ui(); }
           }
         });
+        if (sc.turnComplete && !c.heard && c.tools && !c.nudged && F.canGenerate(turn)) {
+          // Có lúc mô hình kết thúc lượt ngay sau khi nhận kết quả công cụ mà chưa nói: nhắc đọc kết quả (1 lần).
+          c.nudged = true;
+          ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[Hệ thống: bảng tính đã hiện trên màn hình. Hãy trả lời câu hỏi được mời bằng giọng nói, dựa đúng kết quả công cụ vừa trả về.]' }] }], turnComplete: true } }));
+          return;
+        }
         if (sc.turnComplete) {
           F.modelDone(turn); c.done = true;
           try { ws.close(); } catch (x) {}

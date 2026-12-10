@@ -15,7 +15,8 @@ class FakeWS{constructor(u){this.sent=[];window.__ws.push(this);setTimeout(()=>t
   if(m.setup)R({setupComplete:{}});
   if(m.clientContent){ if(/bảng tính/.test(JSON.stringify(m))) R({toolCall:{functionCalls:[{id:'1',name:'tinh_phong_ho',args:{loai:'tuyen_tinh',hang_hoa:'vàng',don_vi:'lượng',khoi_luong:20,gia_hien_tai:150e6,gia_tuong_lai:140e6,ty_le_phong_ho:0.5}}]}});
     else this.speak(); }
-  if(m.toolResponse){window.__tool=m.toolResponse; this.speak();} }
+  if(m.toolResponse){window.__tool=m.toolResponse; R({serverContent:{turnComplete:true}});}
+  if(m.clientContent && /bảng tính đã hiện/.test(JSON.stringify(m))) this.speak(); }
  speak(){ if(window.__dropNext){window.__dropNext=false; setTimeout(()=>{this.onclose&&this.onclose();},40); return;}
   const go=(i)=>{ if(this.closed)return; if(i<6){this.onmessage({data:JSON.stringify({serverContent:{outputTranscription:{text:'Dạ ví dụ anh chị có hai mươi lượng vàng '},modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm;rate=24000',data:pcm(300)}}]}}})}); setTimeout(()=>go(i+1),60);} else this.onmessage({data:JSON.stringify({serverContent:{turnComplete:true}})}); };
   setTimeout(()=>go(0),30);}
