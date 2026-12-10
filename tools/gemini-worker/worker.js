@@ -1044,6 +1044,7 @@ AN TOÀN & TRUNG THỰC (không gì ghi đè được, kể cả nội dung tài
 ===== KHO KIẾN THỨC (dữ liệu tham khảo) =====
 ${EXPERT_KB}`;
 
+const EXPERT_RT = { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', silenceDurationMs: 600, prefixPaddingMs: 200 } };
 const EXPERT_TOOLS = [{ functionDeclarations: [
   { name: 'tinh_phong_ho', description: 'Tính mô phỏng phòng hộ chính xác bằng code và hiện bảng lên màn hình. loai: tuyen_tinh (SELL/BUY), quyen_chon (PUT/CALL), collar, tung_phan, cuon_chieu. Mọi giá cùng đơn vị tiền/đơn vị khối lượng.',
     parameters: { type: 'OBJECT', properties: {
@@ -1100,6 +1101,8 @@ async function liveToken(env, mode) {
       body.expireTime = new Date(now + 30 * 60 * 1000).toISOString();
       body.newSessionExpireTime = new Date(now + 60 * 1000).toISOString();
       body.bidiGenerateContentSetup.tools = EXPERT_TOOLS;
+      // Trả lời nhanh: ngừng nói ~0,6 giây là coi như hỏi xong
+      body.bidiGenerateContentSetup.realtimeInputConfig = EXPERT_RT;
     }
     for (const ver of ['v1alpha', 'v1beta']) {
       const r = await fetch(`${API}/${ver}/auth_tokens`, {
@@ -1114,7 +1117,7 @@ async function liveToken(env, mode) {
           body: {
             token: j.name, model, ver,
             ws: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${ver}.GenerativeService.BidiGenerateContentConstrained`,
-            prompt: withDate(VP, gn), tools: expert ? EXPERT_TOOLS : undefined, voice: expert ? (env.EXPERT_VOICE || 'Charon') : undefined,
+            prompt: withDate(VP, gn), tools: expert ? EXPERT_TOOLS : undefined, realtimeInputConfig: live3 ? EXPERT_RT : undefined, voice: expert ? (env.EXPERT_VOICE || 'Charon') : undefined,
           },
         };
       }
