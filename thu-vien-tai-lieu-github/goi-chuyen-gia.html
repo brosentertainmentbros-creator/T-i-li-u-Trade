@@ -1,15 +1,80 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradePro AI · Cuộc gọi chuyên gia</title><link rel="icon" href="assets/logo-nghe-trader.webp">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TradePro AI · Chuyên gia hàng hóa & phòng hộ rủi ro</title><link rel="icon" href="assets/logo-nghe-trader.webp">
+<meta name="robots" content="noindex">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#1d3028,#101513 65%);color:#f5f7f6;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:20px 18px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#92a39a}a{color:inherit}header small{letter-spacing:1.3px;font-weight:700}
-.hero{text-align:center;margin:clamp(26px,8vh,72px) auto 0}.video-stage{position:relative;width:min(100%,510px);aspect-ratio:16/9;margin:auto;border-radius:24px;background:#141a17;box-shadow:0 14px 48px #0008;outline:2px solid #3c4a43;outline-offset:5px}.video-stage video{width:100%;height:100%;display:block;object-fit:contain;border-radius:24px}.video-label{position:absolute;bottom:10px;left:10px;border-radius:50px;background:#101713dc;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:1px}.hero h1{font-size:clamp(27px,6vw,40px);letter-spacing:1px;margin:26px 0 2px}.muted{color:#a0ada6}.status{font-size:14px;color:#d5ddd8;min-height:42px;max-width:470px;margin:6px auto 0}.duration{font-size:19px;font-variant-numeric:tabular-nums;color:#b4c0b9;margin:12px auto}.controls{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,38px);margin:22px 0 0}.control{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:0;min-width:82px;border:none;color:#e2e9e5;font:600 13px system-ui;cursor:pointer}.control .circle{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#29332e;border:1px solid #435049}.control svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.control.call .circle{width:78px;height:78px;background:#16a34a;color:white;border:1px solid #4ade80;box-shadow:0 7px 30px #16a34640}.control.call[data-active=true] .circle{background:#d53d46;border-color:#f3757b;box-shadow:0 7px 30px #d53d4640}.control.call[data-active=true] svg{transform:rotate(135deg)}.control:disabled{opacity:.33;cursor:default}.control:not(:disabled):active .circle{transform:scale(.94)}.control[data-muted=true] .circle{background:#6b3238;color:#fff}.hint{font-size:12px;color:#a5b5aa;margin:22px auto 0;max-width:440px}.legal{font-size:10px;color:#829087;margin:18px auto 0;max-width:480px;line-height:1.5}.legal a{text-decoration:underline}#wave{display:flex;align-items:center;justify-content:center;height:22px;gap:5px;margin:10px auto 0}#wave i{height:5px;width:4px;background:#53645a;border-radius:8px}body[data-state=speaking] #wave i{background:#4ade80;box-shadow:0 0 9px #4ade80;animation:wave .5s ease-in-out alternate infinite}body[data-state=speaking] #wave i:nth-child(2n){animation-delay:.2s}body[data-state=speaking] #wave i:nth-child(3n){animation-delay:.35s}body[data-state=speaking] .video-stage{outline-color:#4ade80;animation:glow 1.25s ease-in-out infinite}body[data-state=speaking] .video-label{background:#166534;color:#dcfce7}body[data-state=speaking] .status{color:#86efac}body[data-state=waiting] .video-label{color:#facc15}body[data-state=waiting] #wave i{background:#d6ab44}body[data-state=standby] .video-label{color:#a7f3d0}@keyframes wave{to{height:21px}}@keyframes glow{0%,100%{box-shadow:0 0 8px 2px #22c55e65}50%{box-shadow:0 0 32px 9px #22c55ea0}}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:360px){.controls{gap:9px}.control{min-width:70px}.control .circle{width:56px;height:56px}.control.call .circle{width:68px;height:68px}}
-</style></head><body><main><header><a href="index.html">← Nghề Trader</a><small>CUỘC GỌI 03</small></header>
-<section class="hero"><div class="video-stage"><video id="talkClip" muted loop playsinline preload="metadata" poster="assets/hedge-expert-poster.jpg" src="assets/hedge-expert-speaking.mp4" aria-label="Chuyên gia TradePro AI"></video><span class="video-label" id="videoLabel">● ĐANG CHỜ</span></div><h1>TRADEPRO AI</h1><div class="muted">Chuyên gia hàng hóa & phòng hộ</div><div id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="duration" class="duration">00:00</div><div class="status" id="status" role="status">Sẵn sàng gọi</div>
-<div class="controls">
-<button class="control" id="mic" disabled><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg></span><span id="micLabel">Tắt mic</span></button>
-<button class="control call" id="start" data-active="false"><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5l3 .6a2 2 0 0 1 1.7 2z"/></svg></span><span id="callLabel">Gọi AI</span></button>
-<button class="control" id="stop" disabled><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></span><span>Dừng AI</span></button></div>
-<p class="hint">Nói “Alo”, “Chào em” hoặc “AI ơi, em giải thích giúp anh…”</p>
-<p class="legal">Bật mic khi mọi người đồng ý. Câu hỏi và ngữ cảnh được gửi tới dịch vụ nhận dạng giọng nói và AI. Không lưu trên trang. AI không thực hiện giao dịch. <a href="vendor/espeak/LICENSE.txt">Giấy phép giọng đọc</a> · <a href="https://github.com/steveseguin/espeakng.js">Mã nguồn</a>.</p>
-<div hidden><input id="consent" type="checkbox"><input id="voiceMode" type="checkbox" checked><button id="invite"></button><button id="end"></button><section hidden><h2>Ngữ cảnh & câu hỏi</h2><label>Ngữ cảnh cuộc trao đổi<textarea id="context" maxlength="10000" placeholder="Lời nói đã nhận dạng hoặc ghi chú của anh Tâm. Có thể sửa trước khi gửi."></textarea></label><label>Câu hỏi dành cho AI (nếu bỏ trống sẽ dùng phần lời nói cuối)<textarea id="question" maxlength="3000" placeholder="Ví dụ: Anh đang có 20 lượng vàng, em giải thích cách mô phỏng phòng hộ 50%"></textarea></label><label>Giọng đọc trên thiết bị<select id="voice"><option value="">Giọng tiếng Việt mặc định (tùy thiết bị)</option></select></label><p class="muted">Có thể thử giọng trước khi gọi. Nếu máy không có giọng Việt, hệ thống sử dụng giọng tổng hợp tiếng Việt miễn phí trên trình duyệt; giọng dự phòng có thể hơi máy móc.</p><button id="testVoice" type="button">🔊 Thử giọng AI</button><h3>Phản hồi</h3><div id="answer" aria-live="polite"></div></section>
-<section hidden><details><summary>Bảng mô phỏng phòng hộ (tùy chọn)</summary><p class="muted">Giả định đào tạo, không phải giá hiện tại. Nhập tất cả giá bằng VND trên cùng đơn vị đã chuẩn hóa; không nhập số lot chưa quy đổi. Không phản ánh ký quỹ, thanh lý hay mọi chi phí thực tế.</p><label><input type="checkbox" id="useCalc"> Gửi bảng tính kèm câu hỏi khi mời AI</label><div class="fields" id="fields"></div><button id="calculate">Tính mô phỏng</button><pre id="result" aria-live="polite"></pre></details></section></div></section></main><script src="vendor/espeak/espeakng-simple.js"></script><script src="hedge-expert.js?v=20261210-greeting"></script></body></html>
+:root{--bg:#121315;--panel:#1b1d21;--line:#2e3137;--red:#d71f26;--red2:#ff4a4f;--ti1:#e7e9ec;--ti2:#8d939b;--txt:#f4f5f6;--mut:#9aa0a8}
+*{box-sizing:border-box}html,body{margin:0}body{min-height:100dvh;background:radial-gradient(ellipse 90% 60% at 50% -10%,#2a1517 0,var(--bg) 60%);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}header a{color:inherit}header b{letter-spacing:2px;color:var(--ti2)}
+.card{margin-top:14px;text-align:center;padding:22px 16px 18px;border-radius:24px;background:linear-gradient(180deg,#1d1f23,#16171a);border:1px solid var(--line);box-shadow:0 18px 50px #0007}
+.avatar{position:relative;width:clamp(150px,38vw,210px);aspect-ratio:1;margin:4px auto 0;border-radius:50%;padding:5px;background:conic-gradient(from 210deg,var(--ti2),var(--ti1),#5d636b,var(--ti1),var(--ti2))}
+.avatar>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#3a3d43,#111214);display:grid;place-items:center}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar .mono{font:800 clamp(38px,10vw,56px)/1 system-ui;letter-spacing:2px;background:linear-gradient(135deg,var(--ti1),var(--ti2));-webkit-background-clip:text;color:transparent}
+.avatar .mono i{font-style:normal;color:var(--red);-webkit-text-fill-color:var(--red)}
+body[data-state=speaking] .avatar{animation:pulse 1.3s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #d71f2655}50%{box-shadow:0 0 0 14px #d71f2600}}
+.dot{position:absolute;right:9%;bottom:9%;width:18px;height:18px;border-radius:50%;border:3px solid #16171a;background:#555}
+body[data-state=standby] .dot,body[data-state=waiting] .dot{background:#22c55e}body[data-state=thinking] .dot{background:#eab308}body[data-state=speaking] .dot{background:var(--red2)}
+h1{margin:14px 0 0;font-size:clamp(24px,6vw,32px);letter-spacing:3px}h1 span{color:var(--red)}.sub{color:var(--mut);font-size:14px}
+.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px}.pill{padding:4px 10px;border-radius:99px;background:#24262b;border:1px solid var(--line);color:#c9cdd2}
+#timer{font-variant-numeric:tabular-nums}
+.wave{display:flex;justify-content:center;align-items:center;gap:4px;height:28px;margin:12px 0 2px}.wave i{width:4px;height:5px;border-radius:4px;background:#3b3e44}
+body[data-state=speaking] .wave i{background:var(--red2);animation:w .45s ease-in-out infinite alternate}body[data-state=speaking] .wave i:nth-child(2n){animation-delay:.15s}body[data-state=speaking] .wave i:nth-child(3n){animation-delay:.3s}@keyframes w{to{height:26px}}
+body[data-state=waiting] .wave i{background:#22c55e}
+.status{min-height:24px;font-size:15px;font-weight:600;color:#e6e8eb}body[data-state=speaking] .status{color:var(--red2)}body[data-state=waiting] .status{color:#4ade80}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:16px;border:1px solid var(--line);background:#23252a;color:var(--txt);padding:12px 8px;font-weight:650;font-size:14px;min-height:52px}
+button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transform:scale(.97)}
+#start,#end{grid-column:1/-1;font-size:17px;min-height:58px}#start{background:var(--red);border-color:var(--red2)}#end{background:#2b2d33}
+#invite{grid-column:span 2;background:linear-gradient(180deg,#e12a31,#b8161c);border-color:var(--red2);font-size:16px}
+#stop{background:#3a1f22;border-color:#6e2b30}#mic[data-muted=true]{background:#5a2a2e}
+.ask{display:flex;gap:8px;margin-top:10px}.ask input{flex:1;min-width:0;border-radius:14px;border:1px solid var(--line);background:#141518;color:var(--txt);padding:12px;font:inherit}
+.opts{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#c9cdd2}.opts label{display:flex;gap:6px;align-items:center}
+#captions{margin-top:14px;text-align:left;max-height:170px;overflow:auto;font-size:14px;border-radius:14px;background:#141518;border:1px solid var(--line);padding:6px 12px}
+#captions:empty{display:none}#captions p{margin:6px 0;color:#aeb3ba}#captions p.ai{color:#f0f1f2}
+#calc{margin-top:14px;text-align:left;border-radius:18px;border:1px solid #5a2a2e;background:#1a1416;padding:12px 14px}
+#calc h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}#calc h2 button{min-height:0;padding:4px 10px;font-size:12px}
+#calc table{width:100%;border-collapse:collapse;font-size:14px}#calc th{text-align:left;font-weight:500;color:#c4c8ce;padding:6px 4px;border-top:1px solid #2c2427}#calc td{text-align:right;font-weight:700;padding:6px 4px;border-top:1px solid #2c2427;font-variant-numeric:tabular-nums}
+#calc small{display:block;margin-top:8px;color:var(--mut);font-size:11px}
+.guide{margin-top:14px;font-size:13px;color:#b8bdc4;text-align:left;background:#17181b;border:1px solid var(--line);border-radius:16px;padding:10px 14px}.guide b{color:#fff}.guide ul{margin:6px 0 0;padding-left:18px}
+.legal{font-size:11px;color:#7f858d;margin-top:12px;text-align:center}
+#consentBox{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}#consentBox>div{max-width:460px;background:#1c1e22;border:1px solid var(--line);border-radius:20px;padding:18px}
+#consentBox h2{margin:0 0 8px;font-size:18px}#consentBox p{font-size:14px;color:#c9cdd2;margin:6px 0}#consentBox label{display:flex;gap:8px;font-size:14px;margin:12px 0}#consentBox .row{display:flex;gap:10px}#consentBox .row button{flex:1}#consentYes{background:var(--red);border-color:var(--red2)}
+[hidden]{display:none!important}
+@media(max-width:420px){.controls{grid-template-columns:1fr 1fr}#invite{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body data-state="idle"><main>
+<header><a href="index.html">← Nghề Trader</a><b>CUỘC GỌI 03 · TỌA ĐÀM</b></header>
+<section class="card">
+  <div class="avatar"><div><img id="avatarImg" src="assets/tradepro-ai-avatar.webp" alt="TradePro AI" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',innerHTML:'T<i>P</i>'}))"></div><span class="dot"></span></div>
+  <h1>TRADE<span>PRO</span> AI</h1>
+  <div class="sub">Chuyên gia hàng hóa & phòng hộ rủi ro · trợ lý trí tuệ nhân tạo</div>
+  <div class="meta"><span class="pill" id="conn">Ngoại tuyến</span><span class="pill" id="timer">00:00</span><span class="pill" id="micState">Mic tắt</span></div>
+  <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="status" id="status" role="status" aria-live="polite">Chưa bắt đầu</div>
+  <div class="controls">
+    <button id="start">📞 Bắt đầu cuộc gọi</button>
+    <button id="invite" disabled>🎙️ Mời AI trả lời</button>
+    <button id="stop" disabled>■ Dừng AI</button>
+    <button id="mic" disabled>🎤 Tắt/bật mic</button>
+    <button id="end" hidden>Kết thúc cuộc gọi</button>
+  </div>
+  <div class="ask"><input id="typed" placeholder="Hoặc gõ câu hỏi rồi bấm Mời AI trả lời…" maxlength="1000" autocomplete="off"></div>
+  <div class="opts"><label><input type="checkbox" id="voiceMode" checked> Cho phép gọi AI bằng giọng nói (“TradePro ơi…”, “Chuyên gia ơi…”)</label></div>
+  <div id="captions" aria-live="polite"></div>
+  <section id="calc" hidden><h2><span id="calcTitle">Mô phỏng</span><button id="calcClose" type="button">Ẩn bảng</button></h2><table id="calcTable"></table><small>Ví dụ giả định để minh họa, tính bằng công thức tuyến tính / quyền chọn tại đáo hạn; chưa gồm ký quỹ, spread, phí giữ lệnh, chênh lệch giá trong nước – quốc tế nếu không nhập.</small></section>
+</section>
+<div class="guide"><b>Cách dùng trong buổi tọa đàm</b><ul>
+<li>Anh Tâm và khách cứ trò chuyện bình thường — AI <b>chỉ nghe, không chen vào</b>.</li>
+<li>Muốn hỏi AI: gọi <b>“TradePro ơi…”</b>, <b>“TradePro AI…”</b>, <b>“Chuyên gia ơi…”</b> hoặc <b>“AI ơi…”</b> ở đầu câu, rồi nói hết câu hỏi. Hoặc bấm <b>Mời AI trả lời</b> sau khi khách vừa hỏi.</li>
+<li>AI trả lời <b>một lượt</b> rồi im. Có người nói chen hoặc bấm <b>Dừng AI</b> là AI ngừng ngay.</li>
+<li>Muốn xem bảng tính: “TradePro ơi, cho anh chị xem bảng tính trường hợp này”.</li></ul></div>
+<p class="legal">TradePro AI là trợ lý trí tuệ nhân tạo, không phải chuyên gia là người thật. Nội dung chỉ để giải thích và mô phỏng kiến thức, không phải khuyến nghị đầu tư; không đặt lệnh, không chuyển tiền, không hỏi tài khoản, mật khẩu hay OTP. Lời nói được nhận dạng trên trình duyệt (Google) để nắm ngữ cảnh; câu hỏi được gửi tới AI khi được mời. Trang không ghi âm và không lưu lời nói.</p>
+</main>
+<div id="consentBox" hidden><div><h2>Trước khi bật micro</h2>
+<p>Micro sẽ nghe cuộc trò chuyện để TradePro AI nắm ngữ cảnh. AI chỉ lên tiếng khi được mời.</p>
+<p>Không ghi âm, không lưu lời nói. Khi được mời, câu hỏi và đoạn ngữ cảnh gần nhất được gửi tới dịch vụ AI để trả lời.</p>
+<label><input type="checkbox" id="consentCheck"> Anh Tâm và những người tham gia đã đồng ý bật micro.</label>
+<div class="row"><button id="consentNo" type="button">Hủy</button><button id="consentYes" type="button">Đồng ý & bắt đầu</button></div></div></div>
+<script src="hedge-calc.js?v=1"></script><script src="expert-floor.js?v=1"></script><script src="expert-call.js?v=1"></script>
+</body></html>
