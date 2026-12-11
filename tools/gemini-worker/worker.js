@@ -367,12 +367,13 @@ async function chat(env, data) {
   if (!contents.length || contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: message }] });
   if (contents[0].role !== 'user') contents.shift();
 
-  const [gn, known] = await Promise.all([goldNote(), lookupPhone(env, findPhone(message), data.sessionId)]);
-  const extra = gn + '\n' + knownNote(known);
+  const anphu = data.mode === 'anphu';   // khách An Phú Solar: không dùng giá vàng, không tra Sheet TradePro
+  const [gn, known] = anphu ? ['', null] : await Promise.all([goldNote(), lookupPhone(env, findPhone(message), data.sessionId)]);
+  const extra = anphu ? '' : gn + '\n' + knownNote(known);
   const models = env.CHAT_MODEL ? [env.CHAT_MODEL] : CHAT_MODELS;
   const t0 = Date.now(); const errors = [];
   for (const model of models) {
-    const r = await gen(env, model, withDate(data.mode === 'ib' ? IB_CHAT_PROMPT : CHAT_PROMPT, extra), contents, { maxOutputTokens: 800, temperature: 0.7 }, 15000);
+    const r = await gen(env, model, withDate(anphu ? ANPHU_CHAT_PROMPT : data.mode === 'ib' ? IB_CHAT_PROMPT : CHAT_PROMPT, extra), contents, { maxOutputTokens: 800, temperature: 0.7 }, 15000);
     if (r.status === 200 && r.text) return { status: 200, body: { reply: r.text, model, ms: Date.now() - t0 } };
     errors.push({ model, status: r.status || 'empty', detail: r.detail.slice(0, 200) });
   }
@@ -1215,6 +1216,14 @@ TRUNG THỰC (bắt buộc)
 
 ===== KHO KIẾN THỨC AN PHÚ ELECTRICAL & SOLAR =====
 ${ANPHU_KB}`;
+
+const ANPHU_CHAT_PROMPT = ANPHU_PROMPT
+  .replace('đang NÓI CHUYỆN TRỰC TIẾP qua cuộc gọi (như gọi video) với khách', 'đang NHẮN TIN (chat) trên trang web với khách')
+  .replace('- Không tự chào khi cuộc gọi vừa bắt đầu; chờ khách nói trước. Khách chào thì chào lại ngắn: em là trợ lý AI của An Phú Solar, hỏi anh/chị cần tư vấn gì.', '- Khách chào thì chào lại ngắn: em là trợ lý AI của An Phú Solar, hỏi anh/chị cần tư vấn gì.')
+  .replace('Mỗi lượt nói ngắn gọn, tự nhiên như nói điện thoại (2–5 câu), đọc số bằng chữ, không đọc ký hiệu hay gạch đầu dòng.', 'Mỗi tin nhắn ngắn gọn, dễ đọc trên điện thoại (2–6 câu, có thể gạch đầu dòng ngắn khi liệt kê, in đậm ý chính bằng **), viết số bằng chữ số (vd 0988 909 843, 16 kWh).')
+  .replace('- Đang nói mà khách chen vào thì dừng, lắng nghe.\n', '')
+  .replace('hoặc gọi/Zalo không chín tám tám, chín không chín, tám bốn ba (0988 909 843) hoặc không chín không bảy, sáu sáu hai, chín bốn lăm (0907 662 945 – anh Hùng)', 'hoặc gọi/Zalo 0988 909 843 hoặc 0907 662 945 (anh Hùng)')
+  .replace('Khi khách đọc số điện thoại, nhắc lại để xác nhận.', 'Khách gửi số điện thoại thì cảm ơn và xác nhận lại số.');
 
 async function liveToken(env, mode) {
   const anphu = mode === 'anphu-live';
