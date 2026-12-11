@@ -394,7 +394,9 @@ Không ghi số tài khoản, mật khẩu, mã OTP, số thẻ dù khách có n
 NẾU LÀ CUỘC GỌI: lời "Khách" là bản nhận dạng giọng nói tự động, tên riêng và số hay bị nghe sai. Ưu tiên bản mà trợ lý nhắc lại và khách đã xác nhận; khách sửa thì lấy bản sau cùng; chưa chắc thì thêm " (?)" ở cuối.`;
 
 async function lead(env, data) {
-  if (!env.SHEET_URL) return { status: 200, body: { ok: false, skipped: 'no sheet' } };
+  // An Phú Solar ghi vào bảng riêng (tài khoản Google riêng) qua ANPHU_SHEET_URL; không bao giờ ghi vào sheet Nghề Trader
+  const SHEET = data.mode === 'anphu' ? env.ANPHU_SHEET_URL : env.SHEET_URL;
+  if (!SHEET) return { status: 200, body: { ok: false, skipped: 'no sheet' } };
   const sessionId = String(data.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
   const isCall = data.channel === 'call';
   const isIB = data.mode === 'ib';
@@ -415,12 +417,11 @@ async function lead(env, data) {
   if (!fields) return { status: 502, body: { ok: false, error: 'extract', upstream: lastErr, steps } };
   if (fields.contact) fields.contact = String(fields.contact).replace(/[^\d+ ]/g, '').trim();
   const channel = (data.mode === 'ib' ? 'IB · ' : '') + (data.channel === 'call' ? 'Gọi' : 'Chat');
-  const brand = data.mode === 'anphu' ? 'anphu' : undefined;   // An Phú Solar ghi sang bảng riêng
   const ctl2 = new AbortController(); const timer2 = setTimeout(() => ctl2.abort(), 20000);
-  const r2 = await fetch(env.SHEET_URL, {
+  const r2 = await fetch(SHEET, {
     method: 'POST', redirect: 'follow', signal: ctl2.signal,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(brand ? { sessionId, channel, fields, brand } : { sessionId, channel, fields }),
+    body: JSON.stringify({ sessionId, channel, fields }),
   });
   clearTimeout(timer2);
   let res = null; try { res = await r2.json(); } catch { res = { status: r2.status }; }
