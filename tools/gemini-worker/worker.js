@@ -387,6 +387,12 @@ NẾU hội thoại bắt đầu bằng [ỨNG VIÊN ĐẠI LÝ IB]: interest gh
 Không ghi số tài khoản, mật khẩu, mã OTP, số thẻ dù khách có nói.
 NẾU LÀ CUỘC GỌI: lời "Khách" là bản nhận dạng giọng nói tự động, tên riêng và số hay bị nghe sai. Với tên và số điện thoại, ưu tiên bản mà tư vấn viên nhắc lại và khách đã xác nhận (khách nói "đúng", "dạ phải"…); nếu khách sửa lại thì lấy bản sau cùng. Nếu khách chưa xác nhận, hoặc các lần nghe khác nhau, vẫn ghi bản hợp lý nhất nhưng thêm " (?)" ở cuối.`;
 
+const ANPHU_LEAD_PROMPT = `Đọc đoạn hội thoại tư vấn điện năng lượng mặt trời giữa khách và trợ lý của An Phú Solar, rút ra thông tin KHÁCH TỰ NÓI. Không đoán, không suy diễn; chỉ ghi điều khách nói rõ. Thiếu thì để chuỗi rỗng.
+Trả về JSON với các khóa:
+name (tên khách), contact (số điện thoại hoặc Zalo, chỉ chữ số và dấu +), location (khu vực / quận / tỉnh / địa chỉ khách nói), building (loại công trình: Nhà ở / Cửa hàng / Văn phòng / Nhà xưởng / Kho / khác), bill (tiền điện mỗi tháng hoặc số kWh khách nói, ví dụ "khoảng 2 triệu/tháng"), usage (thói quen dùng điện: ban ngày / buổi tối / cả ngày, thiết bị lớn như máy lạnh, xe điện…), outage (khu vực hay mất điện không, theo lời khách), roof (loại mái, diện tích, hướng mái nếu khách nói), interest (giải pháp khách quan tâm: Hòa lưới / Hybrid / Có pin lưu trữ / C&I doanh nghiệp / Bảo trì / chưa rõ), need (nhu cầu, câu hỏi hoặc lo lắng chính của khách), summary (tóm tắt 1-2 câu cuộc trò chuyện), consent ("Có" nếu khách tự đưa số điện thoại/Zalo hoặc đồng ý để An Phú liên hệ, ngược lại rỗng), appointment (thời gian/địa điểm khách hẹn khảo sát nếu có), potential (đánh giá tiềm năng: "Cao" / "Trung bình" / "Thấp" + lý do ngắn dựa trên tiền điện, mức quan tâm, đã để lại SĐT/hẹn khảo sát chưa; phần này được phép đánh giá).
+Không ghi số tài khoản, mật khẩu, mã OTP, số thẻ dù khách có nói.
+NẾU LÀ CUỘC GỌI: lời "Khách" là bản nhận dạng giọng nói tự động, tên riêng và số hay bị nghe sai. Ưu tiên bản mà trợ lý nhắc lại và khách đã xác nhận; khách sửa thì lấy bản sau cùng; chưa chắc thì thêm " (?)" ở cuối.`;
+
 async function lead(env, data) {
   if (!env.SHEET_URL) return { status: 200, body: { ok: false, skipped: 'no sheet' } };
   const sessionId = String(data.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
@@ -398,7 +404,7 @@ async function lead(env, data) {
   let fields = null, lastErr = null;
   const t0 = Date.now(); const steps = [];
   for (const model of LEAD_MODELS) {
-    const r = await gen(env, model, LEAD_PROMPT + '\nCHỈ trả về MỘT đối tượng JSON, không viết gì thêm.', [{ role: 'user', parts: [{ text: tr }] }],
+    const r = await gen(env, model, (data.mode === 'anphu' ? ANPHU_LEAD_PROMPT : LEAD_PROMPT) + '\nCHỈ trả về MỘT đối tượng JSON, không viết gì thêm.', [{ role: 'user', parts: [{ text: tr }] }],
       { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 800 }, 15000);
     steps.push(model + ' ' + r.status + ' ' + (Date.now() - t0) + 'ms');
     if (r.status !== 200) { lastErr = r.status; continue; }
@@ -409,11 +415,12 @@ async function lead(env, data) {
   if (!fields) return { status: 502, body: { ok: false, error: 'extract', upstream: lastErr, steps } };
   if (fields.contact) fields.contact = String(fields.contact).replace(/[^\d+ ]/g, '').trim();
   const channel = (data.mode === 'ib' ? 'IB · ' : '') + (data.channel === 'call' ? 'Gọi' : 'Chat');
+  const brand = data.mode === 'anphu' ? 'anphu' : undefined;   // An Phú Solar ghi sang bảng riêng
   const ctl2 = new AbortController(); const timer2 = setTimeout(() => ctl2.abort(), 20000);
   const r2 = await fetch(env.SHEET_URL, {
     method: 'POST', redirect: 'follow', signal: ctl2.signal,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ sessionId, channel, fields }),
+    body: JSON.stringify(brand ? { sessionId, channel, fields, brand } : { sessionId, channel, fields }),
   });
   clearTimeout(timer2);
   let res = null; try { res = await r2.json(); } catch { res = { status: r2.status }; }

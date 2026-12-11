@@ -69,7 +69,7 @@
     try { out = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 }); } catch (e) { out = new (window.AudioContext || window.webkitAudioContext)(); }
     out.resume();
     try { g.inCtx = new AudioContext(); g.inCtx.resume(); } catch (e) {}
-    micOn = true; context = []; startedAt = Date.now(); tick(); timer = setInterval(tick, 1000);
+    micOn = true; context = []; TX = []; startedAt = Date.now(); tick(); timer = setInterval(tick, 1000);
     set('connecting', 'Đang mở micro…');
     try { g.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
     catch (e) { if (L === g) { end(); cap('Chưa được phép dùng micro · bấm ổ khóa cạnh địa chỉ trang → cho phép Micro rồi gọi lại'); } return; }
@@ -136,13 +136,17 @@
     if (++g.tries > 3) { end(); cap(why + ' · bấm gọi lại'); return; }
     set('connecting', why + ' · đang nối lại…'); setTimeout(function () { connect(g); }, 1200 * g.tries);
   }
+  var TX = [];   // nội dung cuộc gọi (cho trang muốn lưu thông tin khách, vd An Phú); chỉ trong bộ nhớ trang
+  function turn(role, text) { TX.push({ role: role, text: text }); try { document.dispatchEvent(new CustomEvent('call-turn', { detail: { transcript: TX.slice() } })); } catch (e) {} }
   function flush(g) {
-    if (g.user.trim()) remember('Người nói: ' + g.user.trim());
-    if (g.bot.trim()) remember('TradePro AI: ' + g.bot.trim());
+    if (g.user.trim()) { remember('Người nói: ' + g.user.trim()); turn('user', g.user.trim()); }
+    if (g.bot.trim()) { remember('TradePro AI: ' + g.bot.trim()); turn('bot', g.bot.trim()); }
     g.user = ''; g.bot = '';
   }
   function end() {
     var g = L; L = null;
+    if (g && g.active) { flush(g); try { document.dispatchEvent(new CustomEvent('call-end', { detail: { transcript: TX.slice() } })); } catch (e) {} }
+    TX = [];
     clearInterval(timer); silence();
     if (g) {
       g.gen++;

@@ -94,7 +94,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       </button>
       <div class="lbl">Chạm để nghe máy</div>
-      <div class="hint">Miễn phí. Lần đầu, trình duyệt sẽ hỏi quyền dùng micro – bấm <b>Cho phép</b> để nói chuyện.</div>
+      <div class="hint">Miễn phí. Lần đầu, trình duyệt sẽ hỏi quyền dùng micro – bấm <b>Cho phép</b> để nói chuyện. Thông tin anh/chị chia sẻ được An Phú lưu để liên hệ tư vấn.</div>
       <button class="alt" id="chatBtn" type="button">Không tiện nói? Nhắn tin thay</button>
     </div>
   </div>
@@ -118,13 +118,13 @@
     <div class="chead"><img src="assets/anphu-logo.png" alt=""><div><b>Tư vấn An Phú Solar</b><span>● Sẵn sàng tư vấn</span></div><div class="sp"></div><button id="callFromChat" type="button">📞 Gọi</button><button id="closeChat" type="button">✕</button></div>
     <div class="msgs" id="msgs"></div>
     <div class="chips" id="chips"></div>
-    <div class="note">Trợ lý AI của An Phú Electrical &amp; Solar · báo giá chính xác sau khi khảo sát · Hotline 0988 909 843</div>
+    <div class="note">Trợ lý AI của An Phú Electrical &amp; Solar · thông tin anh/chị chia sẻ (tên, SĐT, nhu cầu) được An Phú lưu để liên hệ tư vấn · Hotline 0988 909 843</div>
     <form class="cin" id="cform"><input id="cinput" placeholder="Nhập câu hỏi…" autocomplete="off" maxlength="500"><button type="submit">Gửi</button></form>
   </div>
 
   <video id="idle" class="hidden-media" muted playsinline></video><video id="vid" class="hidden-media" muted playsinline></video>
   <script>window.CALL_CFG = { mode: 'anphu-live', voice: 'Kore' };</script>
-  <script src="expert-call.js?v=10"></script>
+  <script src="expert-call.js?v=11"></script>
   <script>
   (function(){
     'use strict';
@@ -138,6 +138,22 @@
       var err = document.getElementById('err'), cap = document.getElementById('cap');
       if (s === 'idle' && cap.textContent) { err.textContent = cap.textContent; err.style.display = 'block'; } else if (s !== 'idle') err.style.display = 'none';
     }).observe(document.body, { attributes: true, attributeFilter: ['data-s'] });
+
+    // ---------- lưu thông tin khách vào bảng An Phú (máy chủ rút tên, SĐT, nhu cầu…) ----------
+    var LEAD = 'https://nghetrader-ai.tinhcaemloan1.workers.dev/lead';
+    function sid(k){ var v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {} if (!v) { v = 'ap' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(k, v); } catch (e) {} } return v; }
+    var callSid = null, chatSid = sid('ap_chat_sid'), sentCall = 0, sentChat = 0, leadT = null;
+    function users(t){ return t.filter(function(x){ return x.role === 'user'; }).length; }
+    function post(body, beacon){ var b = JSON.stringify(body);
+      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(LEAD, new Blob([b], { type: 'text/plain' })); return; }
+      try { fetch(LEAD, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: b, keepalive: true }).catch(function(){}); } catch (e) {} }
+    var lastCall = [];
+    function sendCall(beacon){ if (!callSid || users(lastCall) === 0 || users(lastCall) === sentCall) return; sentCall = users(lastCall); post({ mode: 'anphu', channel: 'call', sessionId: callSid, transcript: lastCall.slice(-40) }, beacon); }
+    document.getElementById('start').addEventListener('click', function(){ callSid = 'apc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); sentCall = 0; lastCall = []; });
+    document.addEventListener('call-turn', function(e){ lastCall = e.detail.transcript; clearTimeout(leadT); leadT = setTimeout(function(){ sendCall(false); }, 15000); });
+    document.addEventListener('call-end', function(e){ lastCall = e.detail.transcript; clearTimeout(leadT); sendCall(false); });
+    window.addEventListener('pagehide', function(){ sendCall(true); sendChat(true); });
+    function sendChat(beacon){ if (users(hist) === 0 || users(hist) === sentChat) return; sentChat = users(hist); post({ mode: 'anphu', channel: 'chat', sessionId: chatSid, transcript: hist.slice(-40).map(function(h){ return { role: h.role === 'user' ? 'user' : 'bot', text: h.text }; }) }, beacon); }
 
     // ---------- nhắn tin ----------
     var API = 'https://nghetrader-ai.tinhcaemloan1.workers.dev/chat';
@@ -156,6 +172,7 @@
         var j = await r.json(); var reply = (j && j.reply) || '';
         if (!reply) throw 0;
         wait.innerHTML = fmt(reply); hist.push({ role: 'user', text: text }, { role: 'model', text: reply });
+        clearTimeout(window.__apChatT); window.__apChatT = setTimeout(function(){ sendChat(false); }, 8000);
       } catch (e) { wait.innerHTML = fmt('Dạ em đang kết nối hơi chậm. Anh/chị gọi/Zalo **0988 909 843** hoặc **0907 662 945** (anh Hùng) để được tư vấn ngay nhé.'); }
       busy = false; msgs.scrollTop = msgs.scrollHeight;
     }
