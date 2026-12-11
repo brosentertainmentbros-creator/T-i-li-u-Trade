@@ -61,6 +61,15 @@
     } catch (e) { return { loi: e.message }; }
   }
 
+  // Công cụ mạng chỉ dùng cho trang An Phú; công cụ tính hiện hữu vẫn chạy đồng bộ.
+  async function weatherTool(a) {
+    try {
+      var r = await fetch(LIVE.replace(/\/live-token$/, '/weather'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place: a.place }), signal: AbortSignal.timeout(20000) });
+      var result = await r.json();
+      return r.ok ? result : { loi: result.message || 'Không lấy được dự báo thời tiết', error: result.error };
+    } catch (e) { return { loi: 'Không lấy được dự báo thời tiết; hãy hỏi lại khu vực hoặc nói chưa có dữ liệu.' }; }
+  }
+
   // ---------- Cuộc gọi ----------
   // Kết nối sẵn phiên AI khi mở trang (chưa bật mic, chưa gửi âm thanh) → bấm gọi là nói được ngay
   function prewarm() { if (L || document.hidden) return; var g = L = { gen: 0, user: '', bot: '', tries: 0, live: false, active: false }; connect(g); }
@@ -116,6 +125,16 @@
       }
       if (m.goAway) { connect(g); return; }
       if (m.toolCall && g.active) {
+        var calls = m.toolCall.functionCalls || [];
+        if (MODE_ID === 'anphu-live' && calls.some(function (fc) { return fc.name === 'tra_thoi_tiet'; })) {
+          var responses = await Promise.all(calls.map(async function (fc) {
+            var result = fc.name === 'tra_thoi_tiet' ? await weatherTool(fc.args || {}) : runTool(fc.name, fc.args || {});
+            return { id: fc.id, name: fc.name, response: { result: result } };
+          }));
+          if (L === g && g.gen === gen && g.active && g.ws === ws && ws.readyState === 1)
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+          return;
+        }
         ws.send(JSON.stringify({ toolResponse: { functionResponses: (m.toolCall.functionCalls || []).map(function (fc) { return { id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args || {}) } }; }) } }));
         return;
       }
