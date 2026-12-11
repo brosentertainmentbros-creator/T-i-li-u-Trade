@@ -1,17 +1,18 @@
 /**
  * AN PHÚ SOLAR – nhận thông tin khách từ máy chủ (Cloudflare Worker) và ghi vào bảng "Khách hàng"
- * của Google Sheet "An Phú Solar – Khách hàng" (Apps Script gắn với chính bảng này, tài khoản riêng, tách khỏi Nghề Trader).
+ * của Google Sheet "An Phú Solar – Khách hàng" (chủ: tradepro.vtrader@gmail.com; tách riêng khỏi sheet khách Nghề Trader).
  * Mỗi cuộc gọi / cuộc chat là 1 dòng theo Mã phiên. Cột "Trạng thái gọi" và "Ghi chú sale" dành cho nhân viên, không bị ghi đè.
  * Triển khai: Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone.
  * Chỉ máy chủ Cloudflare biết địa chỉ web app này; không dán địa chỉ vào trang web.
  */
+var SHEET_ID = '19apTnZ4ZeGaZ4S98ZWQKAiQ71kyzNH5MGD9COqRoPKI'; // Google Sheet "An Phú Solar – Khách hàng"
 var HEADERS = ['Mã phiên', 'Bắt đầu', 'Cập nhật', 'Kênh', 'Tên', 'SĐT / Zalo', 'Khu vực / địa chỉ', 'Loại công trình',
   'Tiền điện / tháng', 'Thói quen dùng điện', 'Hay mất điện?', 'Mái nhà', 'Giải pháp quan tâm', 'Nhu cầu / câu hỏi',
   'Tóm tắt', 'Đồng ý liên hệ', 'Hẹn khảo sát', 'Tiềm năng', 'Trạng thái gọi', 'Ghi chú sale'];
 var FIELD_COL = { name: 5, contact: 6, location: 7, building: 8, bill: 9, usage: 10, outage: 11, roof: 12, interest: 13, need: 14, summary: 15, consent: 16, appointment: 17, potential: 18 };
 
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  var ss = SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName('Khách hàng') || ss.getSheets()[0];
   if (sh.getName() !== 'Khách hàng') sh.setName('Khách hàng');
   if (sh.getLastRow() === 0) {
@@ -27,9 +28,10 @@ function sheet_() {
 
 /** Chạy 1 lần trong trình soạn thảo để cấp quyền và tạo dòng tiêu đề. */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (ss) PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  if (ss.getName() !== 'An Phú Solar – Khách hàng') ss.rename('An Phú Solar – Khách hàng');
   sheet_();
+  Logger.log('OK: ' + ss.getUrl());
 }
 
 function doGet() {
