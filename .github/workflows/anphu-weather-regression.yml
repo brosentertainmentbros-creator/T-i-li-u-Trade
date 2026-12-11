@@ -1,0 +1,28 @@
+name: An Phu weather branch tests (no deployment)
+on:
+  push:
+    branches: [anphu-weather-tool]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: node tools/expert-tests/hedge-calc.test.js
+      - name: Existing browser regression tests
+        run: |
+          set -o pipefail
+          python tools/expert-tests/e2e-browser.py | tee /tmp/expert-e2e.log
+          if grep -q '^✗' /tmp/expert-e2e.log; then exit 1; fi
+          test "$(grep -c '^✓' /tmp/expert-e2e.log)" -gt 0
