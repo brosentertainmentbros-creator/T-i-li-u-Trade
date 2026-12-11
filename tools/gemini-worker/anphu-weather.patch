@@ -1,0 +1,62 @@
+--- a/tools/gemini-worker/worker.js
++++ b/tools/gemini-worker/worker.js
+@@ -1235,2 +1235,36 @@
+ 
++// Riêng cuộc gọi An Phú: tra dự báo ngắn hạn, không suy diễn sản lượng điện từ chỉ số UV.
++const ANPHU_WEATHER_TOOLS = [{ functionDeclarations: [
++  { name: 'tra_thoi_tiet', description: 'Tra dự báo nắng, mây, UV và bức xạ mặt trời tại một khu vực Việt Nam; dùng khi khách cho biết địa phương.',
++    parameters: { type: 'OBJECT', properties: { place: { type: 'STRING', description: 'Tên địa phương tại Việt Nam, kèm tỉnh/thành nếu cần phân biệt; không gửi địa chỉ nhà hay thông tin cá nhân.' } }, required: ['place'] } },
++] }];
++const ANPHU_WEATHER_RULE = '\n- Khi khách nói khu vực, gọi tra_thoi_tiet(place) rồi lồng thông tin nắng/mây/bức xạ từ kết quả vào tư vấn; nêu đây là dự báo ngắn hạn, không bịa số, không suy ra sản lượng/năng suất dài hạn từ UV; nếu không có dữ liệu hoặc địa điểm chưa rõ thì hỏi lại.';
++
++async function weather(data) {
++  const place = typeof data?.place === 'string' ? data.place.trim() : '';
++  if (place.length < 2 || place.length > 120) return { status: 400, body: { error: 'place', message: 'Cần tên địa phương tại Việt Nam (2–120 ký tự).' } };
++  const geoUrl = new URL('https://geocoding-api.open-meteo.com/v1/search');
++  geoUrl.search = new URLSearchParams({ name: place, countryCode: 'VN', count: '5', language: 'vi', format: 'json' }).toString();
++  const geo = await fetch(geoUrl, { signal: AbortSignal.timeout(8000) });
++  if (!geo.ok) return { status: 502, body: { error: 'geocoding_unavailable' } };
++  const lookup = await geo.json();
++  const matches = (Array.isArray(lookup.results) ? lookup.results : []).filter(x => x.country_code === 'VN' && Number.isFinite(x.latitude) && Number.isFinite(x.longitude));
++  if (!matches.length) return { status: 404, body: { error: 'place_not_found', message: 'Không tìm thấy địa phương tại Việt Nam; hỏi rõ tỉnh/thành.' } };
++  const loc = matches[0];
++  const forecastUrl = new URL('https://api.open-meteo.com/v1/forecast');
++  forecastUrl.search = new URLSearchParams({ latitude: String(loc.latitude), longitude: String(loc.longitude), current: 'cloud_cover', daily: 'uv_index_max,sunshine_duration,shortwave_radiation_sum', timezone: 'Asia/Ho_Chi_Minh', forecast_days: '3' }).toString();
++  const forecast = await fetch(forecastUrl, { signal: AbortSignal.timeout(8000) });
++  if (!forecast.ok) return { status: 502, body: { error: 'forecast_unavailable' } };
++  const f = await forecast.json();
++  const d = f.daily || {};
++  const number = v => Number.isFinite(v) ? v : null;
++  if (!Array.isArray(d.time) || !d.time.length || !f.current) return { status: 502, body: { error: 'forecast_missing' } };
++  return { status: 200, body: {
++    source: 'Open-Meteo', place: [loc.name, loc.admin1].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', '), country: 'VN', timezone: 'Asia/Ho_Chi_Minh',
++    current: { time: f.current.time, cloud_cover: number(f.current.cloud_cover) },
++    daily: d.time.map((date, i) => ({ date, uv_index_max: number(d.uv_index_max?.[i]), sunshine_duration: number(d.sunshine_duration?.[i]), shortwave_radiation_sum: number(d.shortwave_radiation_sum?.[i]) })),
++    units: { cloud_cover: '%', uv_index_max: 'index', sunshine_duration: 's', shortwave_radiation_sum: 'MJ/m²' },
++  } };
++}
++
+ async function liveToken(env, mode) {
+@@ -1239,3 +1273,3 @@
+   const expert = mode === 'expert' || live3;
+-  const VP = anphu ? ANPHU_PROMPT : live3 ? EXPERT_PROMPT.replace(EXPERT_TURN_RULES, EXPERT_CALL_RULES) : expert ? EXPERT_PROMPT : mode === 'ib' ? IB_VOICE_PROMPT : VOICE_PROMPT;
++  const VP = anphu ? ANPHU_PROMPT + ANPHU_WEATHER_RULE : live3 ? EXPERT_PROMPT.replace(EXPERT_TURN_RULES, EXPERT_CALL_RULES) : expert ? EXPERT_PROMPT : mode === 'ib' ? IB_VOICE_PROMPT : VOICE_PROMPT;
+   const now = Date.now();
+@@ -1268,3 +1302,4 @@
+     if (anphu) {
+-      // Cuộc gọi An Phú Solar: mic trực tiếp, phiên dài, trả lời nhanh; không công cụ
++      // Cuộc gọi An Phú Solar: mic trực tiếp, phiên dài, trả lời nhanh; công cụ thời tiết riêng
++      body.bidiGenerateContentSetup.tools = ANPHU_WEATHER_TOOLS;
+       body.expireTime = new Date(now + 30 * 60 * 1000).toISOString();
+@@ -1294,3 +1329,3 @@
+             ws: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${ver}.GenerativeService.BidiGenerateContentConstrained`,
+-            prompt: withDate(VP, gn), tools: expert ? EXPERT_TOOLS : undefined, realtimeInputConfig: live3 || anphu ? EXPERT_RT : undefined, voice: anphu ? (env.ANPHU_VOICE || 'Kore') : expert ? (env.EXPERT_VOICE || 'Charon') : undefined,
++            prompt: withDate(VP, gn), tools: anphu ? ANPHU_WEATHER_TOOLS : expert ? EXPERT_TOOLS : undefined, realtimeInputConfig: live3 || anphu ? EXPERT_RT : undefined, voice: anphu ? (env.ANPHU_VOICE || 'Kore') : expert ? (env.EXPERT_VOICE || 'Charon') : undefined,
+           },
+@@ -1314,2 +1349,6 @@
+     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: 'forbidden' }, 403, origin); // chặn web khác xài ké
++    if (path === '/weather') {
++      try { const out = await weather(await request.json().catch(() => ({}))); return json(out.body, out.status, origin); }
++      catch { return json({ error: 'weather_unavailable' }, 502, origin); }
++    }
+     if (!env.GEMINI_API_KEY) return json({ error: 'missing key' }, 500, origin);
