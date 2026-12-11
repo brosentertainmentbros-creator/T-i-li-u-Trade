@@ -124,7 +124,7 @@
 
   <video id="idle" class="hidden-media" muted playsinline></video><video id="vid" class="hidden-media" muted playsinline></video>
   <script>window.CALL_CFG = { mode: 'anphu-live', voice: 'Kore', nudgeMs: 2500, nudgeMax: 3 };</script>
-  <script src="expert-call.js?v=13-weather"></script>
+  <script src="anphu-call.js?v=1"></script>
   <script>
   (function(){
     'use strict';
@@ -140,7 +140,7 @@
     }).observe(document.body, { attributes: true, attributeFilter: ['data-s'] });
 
     // ---------- lưu thông tin khách vào bảng An Phú (máy chủ rút tên, SĐT, nhu cầu…) ----------
-    var LEAD = 'https://nghetrader-ai.tinhcaemloan1.workers.dev/lead';
+    var LEAD = 'https://anphu-ai.tinhcaemloan1.workers.dev/lead';
     function sid(k){ var v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {} if (!v) { v = 'ap' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(k, v); } catch (e) {} } return v; }
     var callSid = null, chatSid = sid('ap_chat_sid'), sentCall = 0, sentChat = 0, leadT = null;
     function users(t){ return t.filter(function(x){ return x.role === 'user'; }).length; }
@@ -156,7 +156,7 @@
     function sendChat(beacon){ if (users(hist) === 0 || users(hist) === sentChat) return; sentChat = users(hist); post({ mode: 'anphu', channel: 'chat', sessionId: chatSid, transcript: hist.slice(-40).map(function(h){ return { role: h.role === 'user' ? 'user' : 'bot', text: h.text }; }) }, beacon); }
 
     // ---------- nhắn tin ----------
-    var API = 'https://nghetrader-ai.tinhcaemloan1.workers.dev/chat';
+    var API = 'https://anphu-ai.tinhcaemloan1.workers.dev/chat';
     var msgs = document.getElementById('msgs'), chips = document.getElementById('chips'), input = document.getElementById('cinput'), hist = [], busy = false;
     var WELCOME = 'Chào anh/chị! Em là trợ lý tư vấn của **An Phú Solar** ☀️\nBên em lắp điện mặt trời **hòa lưới, hybrid, có pin lưu trữ** cho nhà ở, cửa hàng, nhà xưởng – **khảo sát & tư vấn miễn phí tại nhà**.\nTiền điện nhà mình mỗi tháng khoảng bao nhiêu ạ?';
     var STARTERS = ['Hòa lưới hay hybrid?', 'Tiền điện 2 triệu nên lắp bao nhiêu?', 'Cúp điện có dùng được không?', 'Đăng ký khảo sát miễn phí'];
