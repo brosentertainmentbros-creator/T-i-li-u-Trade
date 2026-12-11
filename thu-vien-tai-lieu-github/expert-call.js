@@ -12,6 +12,7 @@
     "if(this.b.length>=640){this.port.postMessage(new Int16Array(this.b).buffer,[]);this.b=[]}return true}}registerProcessor('tp-mic',P);";
 
   var state = 'idle';           // idle | connecting | listening | speaking
+  var quietSince = 0, lastVoice = 0, nudges = 0, nudgeT = null;   // nhắc khi khách im lặng (CFG.nudgeMs)
   var micOn = true, L = null, out = null, sources = [], playHead = 0, timer = null, startedAt = 0, context = [];
 
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
@@ -19,6 +20,7 @@
 
   // ---------- Giao diện ----------
   function set(s, msg) {
+    if (s !== state) quietSince = Date.now();
     state = s; document.body.dataset.s = s;
     var v = $('vid');
     var w = $('idle'), go = function (x) { var p = x.play(); if (p && p.catch) p.catch(function () {}); };
@@ -78,7 +80,8 @@
       if (!g.inCtx) g.inCtx = new AudioContext();
       await g.inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
       g.src = g.inCtx.createMediaStreamSource(g.stream); g.node = new AudioWorkletNode(g.inCtx, 'tp-mic');
-      g.node.port.onmessage = function (e) { if (L === g && micOn && g.live && g.ws && g.ws.readyState === 1) g.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
+      g.node.port.onmessage = function (e) { if (micOn) { var a = new Int16Array(e.data), sum = 0; for (var i = 0; i < a.length; i += 4) sum += a[i] * a[i]; if (Math.sqrt(sum / (a.length / 4)) > 900) lastVoice = Date.now(); }
+        if (L === g && micOn && g.live && g.ws && g.ws.readyState === 1) g.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
       g.src.connect(g.node);
     } catch (e) { end(); cap('Trình duyệt này chưa thu âm được · dùng Chrome bản mới'); return; }
     if (g.live && g.ws && g.ws.readyState === 1) set('listening'); else if (!g.ws || g.ws.readyState > 1) connect(g); else set('connecting');
@@ -106,7 +109,8 @@
       if (L !== g || g.gen !== gen) return;
       var m; try { m = JSON.parse(txt); } catch (x) { return; }
       if (m.setupComplete) {
-        g.live = true; g.tries = 0;
+        g.live = true; g.tries = 0; quietSince = Date.now();
+        if (CFG.nudgeMs && !nudgeT) nudgeT = setInterval(checkQuiet, 250);
         if (context.length) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[Ngữ cảnh trước đó – chỉ ghi nhớ, không trả lời]\n' + context.slice(-30).join('\n') }] }], turnComplete: false } }));
         if (g.active) set('listening'); return;
       }
@@ -117,7 +121,7 @@
       }
       var sc = m.serverContent; if (!sc || !g.active) return;
       if (sc.interrupted) { silence(); g.drop = false; flush(g); set('listening'); }
-      if (sc.inputTranscription && sc.inputTranscription.text) { if (g.bot) flush(g); g.user += sc.inputTranscription.text; cap(g.user.trim()); }
+      if (sc.inputTranscription && sc.inputTranscription.text) { nudges = 0; lastVoice = Date.now(); if (g.bot) flush(g); g.user += sc.inputTranscription.text; cap(g.user.trim()); }
       if (sc.outputTranscription && sc.outputTranscription.text && !g.drop) { if (g.user) flush(g); g.bot += sc.outputTranscription.text; cap(g.bot.trim()); }
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function (pt) {
         if (pt.inlineData && /audio/.test(pt.inlineData.mimeType || '') && !g.drop) {
@@ -143,11 +147,19 @@
     if (g.bot.trim()) { remember('TradePro AI: ' + g.bot.trim()); turn('bot', g.bot.trim()); }
     g.user = ''; g.bot = '';
   }
+  // Khách im lặng quá CFG.nudgeMs (mic đang bật, AI không nói) → nhắc AI chủ động hỏi 1 câu; tối đa CFG.nudgeMax lần liên tiếp
+  function checkQuiet() {
+    var g = L; if (!g || !g.active || !g.live || !micOn || state !== 'listening' || sources.length) return;
+    var now = Date.now(), ms = CFG.nudgeMs;
+    if (now - quietSince < ms || now - lastVoice < ms || nudges >= (CFG.nudgeMax || 3)) return;
+    nudges++; quietSince = now;
+    try { g.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[Hệ thống: khách đang im lặng vài giây (lần ' + nudges + '). Hãy chủ động nói 1 câu ngắn, tự nhiên để giữ cuộc trò chuyện: ' + (TX.length ? 'hỏi tiếp đúng mạch đang nói hoặc gợi ý bước tiếp theo' : 'chào ngắn, giới thiệu em là trợ lý tư vấn và hỏi khách cần tư vấn gì') + '. Không nhắc tới việc khách im lặng.]' }] }], turnComplete: true } })); } catch (e) {}
+  }
   function end() {
     var g = L; L = null;
     if (g && g.active) { flush(g); try { document.dispatchEvent(new CustomEvent('call-end', { detail: { transcript: TX.slice() } })); } catch (e) {} }
     TX = [];
-    clearInterval(timer); silence();
+    clearInterval(timer); clearInterval(nudgeT); nudgeT = null; nudges = 0; silence();
     if (g) {
       g.gen++;
       try { g.ws && (g.ws.onclose = null, g.ws.close()); } catch (e) {}
