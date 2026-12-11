@@ -415,7 +415,7 @@ async function lead(env, data) {
     if (fields) break;
   }
   if (!fields) return { status: 502, body: { ok: false, error: 'extract', upstream: lastErr, steps } };
-  if (fields.contact) fields.contact = String(fields.contact).replace(/[^\d+ ]/g, '').trim();
+  if (fields.contact) fields.contact = String(fields.contact).replace(/[^\d+ ]/g, '').trim().replace(/^\+0/, '0');
   const channel = (data.mode === 'ib' ? 'IB · ' : '') + (data.channel === 'call' ? 'Gọi' : 'Chat');
   const ctl2 = new AbortController(); const timer2 = setTimeout(() => ctl2.abort(), 20000);
   const r2 = await fetch(SHEET, {
